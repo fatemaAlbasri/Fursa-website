@@ -133,10 +133,16 @@ const pending = !endpoint;
       status.className = 'cf__status';
       status.textContent = '';
 
+      // Use the visitor's subject as the notification email's subject line
+      // (Formspree's `_subject` field); `subject` itself stays in the body.
+      const data = new FormData(form);
+      const subject = String(data.get('subject') ?? '').trim();
+      if (subject) data.set('_subject', `${subject} | Fursa website`);
+
       try {
         const res = await fetch(d.endpoint, {
           method: 'POST',
-          body: new FormData(form),
+          body: data,
           headers: { Accept: 'application/json' },
         });
         if (!res.ok) throw new Error(String(res.status));
