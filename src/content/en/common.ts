@@ -20,6 +20,7 @@ export const common = {
   cta: {
     findJob: 'Find a Job',
     postJob: 'Post a Job',
+    explore: 'Explore Fursa',
     watchDemo: 'Watch Demo',
   },
 

@@ -37,12 +37,8 @@ const sides = [
         </h1>
         <p class="lead hero__intro" data-reveal style="--reveal-delay:.12s">{home.hero.intro}</p>
         <div class="hero__ctas" data-reveal style="--reveal-delay:.18s">
-          <Button href={site.platform.findJobUrl} size="lg">{common.cta.findJob}</Button>
-          <Button href={site.platform.postJobUrl} variant="outline-light" size="lg">{common.cta.postJob}</Button>
-          <a href="/demo/" class="hero__demo">
-            <span class="hero__demo-icon"><Icon name="play" size={16} /></span>
-            {common.cta.watchDemo}
-          </a>
+          <Button href="/solutions/" size="lg">{common.cta.explore}</Button>
+          <Button href="/demo/" variant="outline-light" size="lg">{common.cta.watchDemo}</Button>
         </div>
       </div>
       <div class="hero__visual" data-reveal style="--reveal-delay:.2s">
@@ -189,33 +185,6 @@ const sides = [
     align-items: center;
     gap: 14px;
     margin-block-start: 36px;
-  }
-  .hero__demo {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    min-height: 54px;
-    padding-inline: 6px 10px;
-    font-weight: 700;
-    color: var(--white);
-    text-decoration: none;
-  }
-  .hero__demo-icon {
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: var(--white);
-    color: var(--navy);
-    padding-inline-start: 2px;
-    transition:
-      transform 0.25s var(--ease),
-      box-shadow 0.25s;
-  }
-  .hero__demo:hover .hero__demo-icon {
-    transform: scale(1.08);
-    box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.12);
   }
   .hero__visual {
     position: relative;
