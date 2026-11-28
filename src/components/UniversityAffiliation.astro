@@ -1,0 +1,71 @@
+---
+/**
+ * University of Bahrain affiliation: official UoB seal (used as-is, only
+ * resized) beside the university / college / department lines. For navy
+ * surfaces. Used in the home hero and the footer.
+ */
+import { Image } from 'astro:assets';
+import uobLogo from '../assets/brand/uob-logo.png';
+import { getContent } from '../content';
+
+interface Props {
+  class?: string;
+  /** Load the seal eagerly (above the fold). */
+  eager?: boolean;
+}
+const { class: className, eager = false } = Astro.props;
+const { common } = getContent();
+const uni = common.footer.university;
+---
+
+<div class:list={['uni', className]}>
+  <Image
+    src={uobLogo}
+    alt={uni.logoAlt}
+    height={72}
+    densities={[1, 2]}
+    format="webp"
+    loading={eager ? 'eager' : 'lazy'}
+    class="uni__logo"
+  />
+  <p class="uni__text">
+    <span class="uni__name">{uni.name}</span>
+    <span>{uni.college}</span>
+    <span>{uni.department}</span>
+  </p>
+</div>
+
+<style>
+  .uni {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .uni__logo {
+    flex: none;
+    width: auto;
+    height: 72px;
+  }
+  .uni__text {
+    display: grid;
+    gap: 2px;
+    color: var(--on-navy-muted);
+    font-size: var(--fs-small);
+    line-height: 1.4;
+  }
+  .uni__name {
+    color: var(--white);
+    font-weight: 700;
+  }
+  @media (max-width: 520px) {
+    .uni {
+      gap: 14px;
+    }
+    .uni__logo {
+      height: 60px;
+    }
+    .uni__text {
+      font-size: var(--fs-xs);
+    }
+  }
+</style>

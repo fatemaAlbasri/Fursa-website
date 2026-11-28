@@ -1,5 +1,6 @@
 ---
 import Logo from './Logo.astro';
+import UniversityAffiliation from './UniversityAffiliation.astro';
 import PendingValue from './PendingValue.astro';
 import { getContent } from '../content';
 import { site } from '../config/site';
@@ -15,6 +16,7 @@ const links = [...common.nav, common.contactNav];
         <Logo height={56} />
       </a>
       <p class="footer__line">{common.brandLine}</p>
+      <UniversityAffiliation class="footer__uni" />
     </div>
 
     <nav class="footer__col" aria-labelledby="footer-pages">
@@ -102,6 +104,12 @@ const links = [...common.nav, common.contactNav];
   .footer__logo {
     display: inline-flex;
     border-radius: 8px;
+  }
+  .footer__brand :global(.footer__uni) {
+    margin-block-start: 28px;
+    padding-block-start: 24px;
+    border-block-start: 1px solid var(--line-on-navy);
+    max-width: 380px;
   }
   .footer__heading {
     font-size: var(--fs-xs);

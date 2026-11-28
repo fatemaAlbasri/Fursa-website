@@ -29,6 +29,12 @@ export const common = {
     emailLabel: 'Email',
     linkedInHeading: 'LinkedIn',
     copyright: '© 2026 Fursa. All rights reserved.',
+    university: {
+      name: 'University of Bahrain',
+      college: 'College of Information Technology',
+      department: 'Department of Computer Science',
+      logoAlt: 'University of Bahrain logo',
+    },
   },
 
   team: [

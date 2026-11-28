@@ -8,6 +8,7 @@ import StatBlock from '../components/StatBlock.astro';
 import FeatureCard from '../components/FeatureCard.astro';
 import ScoreBreakdown from '../components/ScoreBreakdown.astro';
 import Icon, { type IconName } from '../components/Icon.astro';
+import UniversityAffiliation from '../components/UniversityAffiliation.astro';
 import { getContent } from '../content';
 import { site } from '../config/site';
 
@@ -24,7 +25,10 @@ const sides = [
     <KeyBackdrop size="hero" />
     <div class="container hero__grid">
       <div class="hero__copy">
-        <p class="hero__eyebrow" data-reveal>
+        <div data-reveal>
+          <UniversityAffiliation class="hero__uni" eager />
+        </div>
+        <p class="hero__eyebrow" data-reveal style="--reveal-delay:.03s">
           <span class="hero__dot" aria-hidden="true"></span>
           {home.hero.eyebrow}
         </p>
@@ -136,7 +140,7 @@ const sides = [
     background:
       radial-gradient(1200px 600px at 85% 10%, rgba(0, 168, 150, 0.14), transparent 60%),
       var(--navy);
-    padding-block: clamp(56px, 8vw, 112px) clamp(80px, 10vw, 136px);
+    padding-block: clamp(32px, 4vw, 56px) clamp(80px, 10vw, 136px);
     overflow: clip;
   }
   .hero__grid {
@@ -146,6 +150,9 @@ const sides = [
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
     gap: clamp(40px, 6vw, 88px);
     align-items: center;
+  }
+  .hero__copy :global(.hero__uni) {
+    margin-block-end: 28px;
   }
   .hero__eyebrow {
     display: inline-flex;
