@@ -9,15 +9,9 @@ import PricingCard from '../components/PricingCard.astro';
 import PendingBadge from '../components/PendingBadge.astro';
 import Icon, { type IconName } from '../components/Icon.astro';
 import { getContent } from '../content';
-import { site } from '../config/site';
 
-const { features, common } = getContent();
+const { features } = getContent();
 const { capabilities: cap, pricing } = features;
-
-const ctaFor = (key: 'findJob' | 'postJob') => ({
-  label: common.cta[key],
-  href: key === 'findJob' ? site.platform.findJobUrl : site.platform.postJobUrl,
-});
 
 const benefitGroups = [
   { ...features.benefits.seekers, icon: 'user' as IconName },
@@ -176,7 +170,6 @@ const benefitGroups = [
       <div class="pricing-grid pricing-grid--2">
         {
           pricing.seekers.plans.map((p, i) => {
-            const cta = ctaFor(p.cta);
             return (
               <PricingCard
                 name={p.name}
@@ -185,8 +178,6 @@ const benefitGroups = [
                 period={p.period}
                 note={'note' in p ? p.note : undefined}
                 features={p.features}
-                ctaLabel={cta.label}
-                ctaHref={cta.href}
                 index={i}
               />
             );
@@ -203,7 +194,6 @@ const benefitGroups = [
       <div class="pricing-grid pricing-grid--3">
         {
           pricing.employers.plans.map((p, i) => {
-            const cta = ctaFor(p.cta);
             return (
               <PricingCard
                 name={p.name}
@@ -211,8 +201,6 @@ const benefitGroups = [
                 price={p.price}
                 period={p.period}
                 features={p.features}
-                ctaLabel={cta.label}
-                ctaHref={cta.href}
                 index={i}
               />
             );
