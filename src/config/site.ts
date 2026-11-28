@@ -30,7 +30,7 @@ export const site = {
      * Formspree form endpoint, e.g. "https://formspree.io/f/xxxxxxx".
      * While null, the contact form is shown but cannot be submitted.
      */
-    formspreeEndpoint: null as Pending,
+    formspreeEndpoint: 'https://formspree.io/f/mppdeyav' as Pending,
   },
 
   /**
