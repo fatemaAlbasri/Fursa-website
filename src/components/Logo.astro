@@ -1,41 +1,30 @@
 ---
 /**
- * Fursa logo lockup for dark (navy) surfaces: official teal key + official
- * white bilingual wordmark, arranged as on the brand board. The source PNGs
- * are used as-is (only resized), never redrawn.
+ * Official Fursa logo for dark (navy) surfaces: the complete white logo
+ * (teal key + white bilingual wordmark) as a single image. The source PNG is
+ * used as-is (only resized, never cropped, recoloured or redrawn); its width
+ * follows from the height so the original aspect ratio is always preserved.
  */
 import { Image } from 'astro:assets';
-import keyTeal from '../assets/brand/key-teal.png';
-import wordmarkWhite from '../assets/brand/wordmark-white.png';
+import fullLogo from '../assets/brand/white-full-logo.png';
 
 interface Props {
-  /** Rendered height of the lockup in px. */
+  /** Rendered height of the logo in px. */
   height?: number;
   class?: string;
 }
 const { height = 44, class: className } = Astro.props;
-const keyHeight = height;
-const wordHeight = Math.round(height * 0.86);
 ---
 
 <span class:list={['logo', className]} style={`--logo-h:${height}px`}>
   <Image
-    src={keyTeal}
+    src={fullLogo}
     alt=""
-    height={keyHeight}
+    height={height}
     densities={[1, 2]}
     format="webp"
     loading="eager"
-    class="logo__key"
-  />
-  <Image
-    src={wordmarkWhite}
-    alt=""
-    height={wordHeight}
-    densities={[1, 2]}
-    format="webp"
-    loading="eager"
-    class="logo__word"
+    class="logo__img"
   />
 </span>
 
@@ -43,14 +32,14 @@ const wordHeight = Math.round(height * 0.86);
   .logo {
     display: inline-flex;
     align-items: center;
-    gap: calc(var(--logo-h) * 0.28);
     height: var(--logo-h);
+    max-width: 100%;
   }
-  .logo img {
+  .logo__img {
+    display: block;
     width: auto;
     height: 100%;
-  }
-  .logo__word {
-    height: 86% !important;
+    max-width: 100%;
+    object-fit: contain;
   }
 </style>
