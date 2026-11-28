@@ -1,0 +1,165 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Section from '../components/Section.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import TeamCard from '../components/TeamCard.astro';
+import { getContent } from '../content';
+import { site } from '../config/site';
+
+const { about, common } = getContent();
+---
+
+<BaseLayout title={about.meta.title} description={about.meta.description}>
+  <PageHero title={about.hero.title} lead={about.hero.lead} />
+
+  <!-- Mission & Vision -->
+  <Section tone="light" labelledby="mv-title">
+    <h2 id="mv-title" class="sr-only">{about.mission.label} &amp; {about.vision.label}</h2>
+    <div class="mv">
+      <article class="mv__card mv__card--navy on-navy" data-reveal>
+        <span class="mv__arc" aria-hidden="true"></span>
+        <h3 class="eyebrow">{about.mission.label}</h3>
+        <p class="mv__text">{about.mission.text}</p>
+      </article>
+      <article class="mv__card mv__card--mint" data-reveal style="--reveal-delay:.08s">
+        <span class="mv__arc" aria-hidden="true"></span>
+        <h3 class="eyebrow">{about.vision.label}</h3>
+        <p class="mv__text">{about.vision.text}</p>
+      </article>
+    </div>
+  </Section>
+
+  <!-- Objectives -->
+  <Section tone="white" arc="end" labelledby="obj-title">
+    <SectionHeading id="obj-title" title={about.objectives.title} />
+    <ol role="list" class="obj">
+      {
+        about.objectives.items.map((item, i) => (
+          <li class="obj__item" data-reveal style={`--reveal-delay:${i * 0.07}s`}>
+            <span class="obj__num" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <p class="obj__text">{item}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </Section>
+
+  <!-- Team -->
+  <Section tone="light" arc="start" labelledby="team-title">
+    <SectionHeading id="team-title" title={about.team.title} />
+    <div class="team">
+      {
+        common.team.map((m, i) => (
+          <TeamCard
+            name={m.name}
+            initials={m.initials}
+            role={m.role}
+            bio={m.bio}
+            linkedIn={site.teamLinkedIn[m.id]}
+            index={i}
+          />
+        ))
+      }
+    </div>
+  </Section>
+</BaseLayout>
+
+<style>
+  .mv {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(16px, 3vw, 28px);
+  }
+  .mv__card {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 20px;
+    padding: clamp(32px, 5vw, 56px);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    min-height: 320px;
+  }
+  .mv__card--navy {
+    background: var(--navy);
+  }
+  .mv__card--mint {
+    background: var(--mint);
+  }
+  .mv__card > :not(.mv__arc) {
+    position: relative;
+  }
+  .mv__text {
+    font-size: clamp(1.375rem, 1.1rem + 1.1vw, 2rem);
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+  .mv__arc {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    width: 180px;
+    aspect-ratio: 1;
+    border-start-start-radius: 100%;
+  }
+  .mv__card--navy .mv__arc {
+    background: var(--navy-800);
+  }
+  .mv__card--mint .mv__arc {
+    background: var(--mint-strong);
+  }
+
+  .obj {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(16px, 2.5vw, 24px);
+  }
+  .obj__item {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    padding: clamp(24px, 3vw, 32px);
+    border-radius: var(--radius-lg);
+    background: var(--bg);
+    border: 1px solid var(--line);
+  }
+  .obj__num {
+    flex-shrink: 0;
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--teal-ink);
+    min-width: 2.4ch;
+  }
+  .obj__text {
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.55;
+  }
+
+  .team {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(16px, 2.5vw, 28px);
+  }
+
+  @media (max-width: 960px) {
+    .team {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 760px) {
+    .mv,
+    .obj,
+    .team {
+      grid-template-columns: 1fr;
+    }
+    .mv__card {
+      min-height: 0;
+    }
+  }
+</style>

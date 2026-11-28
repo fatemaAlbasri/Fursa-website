@@ -1,0 +1,56 @@
+---
+/**
+ * Fursa logo lockup for dark (navy) surfaces: official teal key + official
+ * white bilingual wordmark, arranged as on the brand board. The source PNGs
+ * are used as-is (only resized), never redrawn.
+ */
+import { Image } from 'astro:assets';
+import keyTeal from '../assets/brand/key-teal.png';
+import wordmarkWhite from '../assets/brand/wordmark-white.png';
+
+interface Props {
+  /** Rendered height of the lockup in px. */
+  height?: number;
+  class?: string;
+}
+const { height = 44, class: className } = Astro.props;
+const keyHeight = height;
+const wordHeight = Math.round(height * 0.86);
+---
+
+<span class:list={['logo', className]} style={`--logo-h:${height}px`}>
+  <Image
+    src={keyTeal}
+    alt=""
+    height={keyHeight}
+    densities={[1, 2]}
+    format="webp"
+    loading="eager"
+    class="logo__key"
+  />
+  <Image
+    src={wordmarkWhite}
+    alt=""
+    height={wordHeight}
+    densities={[1, 2]}
+    format="webp"
+    loading="eager"
+    class="logo__word"
+  />
+</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--logo-h) * 0.28);
+    height: var(--logo-h);
+  }
+  .logo img {
+    width: auto;
+    height: 100%;
+  }
+  .logo__word {
+    height: 86% !important;
+  }
+</style>

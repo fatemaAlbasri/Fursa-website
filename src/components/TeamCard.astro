@@ -1,0 +1,119 @@
+---
+import PendingValue from './PendingValue.astro';
+
+interface Props {
+  name: string;
+  initials: string;
+  role: string;
+  bio: string;
+  linkedIn: string | null;
+  index?: number;
+}
+const { name, initials, role, bio, linkedIn, index = 0 } = Astro.props;
+---
+
+<article class="tc" data-reveal style={`--reveal-delay:${index * 0.08}s`}>
+  <div class="tc__avatar" aria-hidden="true">
+    <span class="tc__arc tc__arc--a"></span>
+    <span class="tc__arc tc__arc--b"></span>
+    <span class="tc__initials">{initials}</span>
+  </div>
+  <div class="tc__body">
+    <h3 class="tc__name">{name}</h3>
+    <p class="tc__role">{role}</p>
+    <p class="tc__bio">{bio}</p>
+  </div>
+  <div class="tc__footer">
+    <PendingValue href={linkedIn} label="LinkedIn" icon="linkedin" external ariaLabel={`${name} on LinkedIn`} />
+  </div>
+</article>
+
+<style>
+  .tc {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    transition:
+      transform 0.35s var(--ease),
+      box-shadow 0.35s var(--ease);
+  }
+  .tc:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow);
+  }
+  .tc__avatar {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 10;
+    background: var(--navy);
+    overflow: hidden;
+  }
+  .tc__arc {
+    position: absolute;
+    aspect-ratio: 1;
+  }
+  .tc__arc--a {
+    width: 55%;
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    border-start-end-radius: 100%;
+    background: var(--navy-800);
+  }
+  .tc__arc--b {
+    width: 34%;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    border-end-start-radius: 100%;
+    background: color-mix(in srgb, var(--teal) 70%, var(--navy));
+  }
+  .tc__initials {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    background: var(--mint);
+    color: var(--navy);
+    font-size: 2.25rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    box-shadow:
+      0 0 0 6px rgba(255, 255, 255, 0.08),
+      0 0 0 1px var(--teal) inset;
+    transition: transform 0.4s var(--ease);
+  }
+  .tc:hover .tc__initials {
+    transform: scale(1.04);
+  }
+  .tc__body {
+    padding: 24px 26px 8px;
+  }
+  .tc__name {
+    font-size: var(--fs-h3);
+    font-weight: 800;
+  }
+  .tc__role {
+    margin-block-start: 4px;
+    color: var(--teal-ink);
+    font-weight: 700;
+    font-size: var(--fs-small);
+  }
+  .tc__bio {
+    margin-block-start: 12px;
+    color: var(--ink-muted);
+  }
+  .tc__footer {
+    padding: 18px 26px 24px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tc:hover,
+    .tc:hover .tc__initials {
+      transform: none;
+    }
+  }
+</style>

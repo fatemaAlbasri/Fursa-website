@@ -1,0 +1,213 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Section from '../components/Section.astro';
+import FeatureCard from '../components/FeatureCard.astro';
+import Button from '../components/Button.astro';
+import Icon, { type IconName } from '../components/Icon.astro';
+import { getContent } from '../content';
+import { site } from '../config/site';
+
+const { solutions, common } = getContent();
+
+type Item = {
+  icon: string;
+  title: string;
+  text: string;
+  highlight?: string;
+  link?: { phrase: string; href: string };
+};
+
+/** Splits text around an optional bold highlight or inline link phrase. */
+const parts = (item: Item) => {
+  const phrase = item.highlight ?? item.link?.phrase;
+  if (!phrase || !item.text.includes(phrase)) return { before: item.text, phrase: '', after: '' };
+  const [before, ...rest] = item.text.split(phrase);
+  return { before, phrase, after: rest.join(phrase) };
+};
+
+const groups = [
+  {
+    ...solutions.seekers,
+    icon: 'user' as IconName,
+    tone: 'light' as const,
+    cta: { label: common.cta.findJob, href: site.platform.findJobUrl },
+  },
+  {
+    ...solutions.employers,
+    icon: 'briefcase' as IconName,
+    tone: 'mint' as const,
+    cta: { label: common.cta.postJob, href: site.platform.postJobUrl },
+  },
+];
+---
+
+<BaseLayout title={solutions.meta.title} description={solutions.meta.description}>
+  <PageHero title={solutions.hero.title} lead={solutions.hero.lead}>
+    <nav class="switch" aria-label={solutions.switchLabel} data-reveal style="--reveal-delay:.14s">
+      {
+        groups.map((g) => (
+          <a href={`#${g.id}`} class="switch__item" data-switch={g.id}>
+            <Icon name={g.icon} size={20} />
+            {g.title}
+          </a>
+        ))
+      }
+    </nav>
+  </PageHero>
+
+  {
+    groups.map((g, gi) => (
+      <Section tone={g.tone} id={g.id} labelledby={`${g.id}-title`} arc={gi === 0 ? 'end' : 'start'}>
+        <div class="group">
+          <header class="group__head" data-reveal>
+            <span class="group__icon">
+              <Icon name={g.icon} size={28} />
+            </span>
+            <h2 id={`${g.id}-title`} class="group__title">
+              {g.title}
+            </h2>
+            <div class="group__cta">
+              <Button href={g.cta.href} variant="navy">
+                {g.cta.label}
+              </Button>
+            </div>
+          </header>
+          <div class="group__items">
+            {(g.items as readonly Item[]).map((item, i) => {
+              const p = parts(item);
+              return (
+                <FeatureCard icon={item.icon as IconName} title={item.title} index={i}>
+                  <p class="item__text">
+                    {p.before}
+                    {p.phrase && item.highlight && <strong class="item__hl">{p.phrase}</strong>}
+                    {p.phrase && item.link && (
+                      <a class="text-link" href={item.link.href}>
+                        {p.phrase}
+                      </a>
+                    )}
+                    {p.after}
+                  </p>
+                </FeatureCard>
+              );
+            })}
+          </div>
+        </div>
+      </Section>
+    ))
+  }
+</BaseLayout>
+
+<script>
+  // Highlight the switch item for the section currently in view.
+  const links = document.querySelectorAll<HTMLAnchorElement>('[data-switch]');
+  if ('IntersectionObserver' in window && links.length) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          links.forEach((l) => {
+            const active = l.dataset.switch === entry.target.id;
+            l.classList.toggle('is-active', active);
+          });
+        });
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    links.forEach((l) => {
+      const target = document.getElementById(l.dataset.switch ?? '');
+      if (target) io.observe(target);
+    });
+  }
+</script>
+
+<style>
+  .switch {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-block-start: 18px;
+    padding: 6px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--line-on-navy);
+  }
+  .switch__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 46px;
+    padding: 8px 18px;
+    border-radius: 12px;
+    color: var(--on-navy-muted);
+    font-weight: 700;
+    text-decoration: none;
+    transition:
+      background-color 0.25s,
+      color 0.25s;
+  }
+  .switch__item:hover {
+    color: var(--white);
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .switch__item:global(.is-active) {
+    background: var(--teal);
+    color: var(--navy);
+  }
+
+  .group {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr);
+    gap: clamp(32px, 5vw, 72px);
+    align-items: start;
+  }
+  .group__head {
+    position: sticky;
+    top: calc(var(--header-h) + 32px);
+    display: grid;
+    gap: 18px;
+    justify-items: start;
+  }
+  .group__icon {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    background: var(--navy);
+    color: var(--teal);
+  }
+  .group__title {
+    font-size: var(--fs-h2);
+  }
+  .group__cta {
+    margin-block-start: 6px;
+  }
+  .group__items {
+    display: grid;
+    gap: clamp(16px, 2vw, 20px);
+  }
+  .item__text {
+    color: var(--ink-muted);
+  }
+  .item__hl {
+    color: var(--navy);
+    background: linear-gradient(transparent 60%, color-mix(in srgb, var(--teal) 35%, transparent) 60%);
+    padding-inline: 2px;
+  }
+
+  @media (max-width: 860px) {
+    .group {
+      grid-template-columns: 1fr;
+    }
+    .group__head {
+      position: static;
+    }
+  }
+  @media (max-width: 520px) {
+    .switch {
+      display: grid;
+      width: 100%;
+    }
+  }
+</style>

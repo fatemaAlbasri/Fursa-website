@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import KeyBackdrop from '../components/KeyBackdrop.astro';
+import Button from '../components/Button.astro';
+import { getContent } from '../content';
+
+const { common } = getContent();
+---
+
+<BaseLayout title="Page not found | Fursa" description="The page you are looking for could not be found." noindex>
+  <section class="nf on-navy" aria-labelledby="nf-title">
+    <KeyBackdrop size="page" />
+    <div class="container nf__inner">
+      <p class="nf__code" aria-hidden="true">404</p>
+      <h1 id="nf-title" class="nf__title">Page not found</h1>
+      <p class="lead">The page you are looking for does not exist or has been moved.</p>
+      <div class="nf__ctas">
+        <Button href="/" icon="arrow">Back to {common.nav[0].label}</Button>
+        <Button href={common.contactNav.href} variant="outline-light">{common.contactNav.label}</Button>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf {
+    position: relative;
+    background: var(--navy);
+    min-height: calc(100vh - var(--header-h));
+    min-height: calc(100svh - var(--header-h));
+    display: grid;
+    align-items: center;
+    padding-block: 80px;
+    overflow: clip;
+  }
+  .nf__inner {
+    position: relative;
+    display: grid;
+    gap: 18px;
+    justify-items: start;
+  }
+  .nf__code {
+    font-size: clamp(5rem, 3rem + 10vw, 10rem);
+    font-weight: 800;
+    line-height: 0.9;
+    color: var(--teal);
+    letter-spacing: -0.04em;
+  }
+  .nf__title {
+    font-size: var(--fs-h1);
+  }
+  .nf__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-block-start: 12px;
+  }
+</style>

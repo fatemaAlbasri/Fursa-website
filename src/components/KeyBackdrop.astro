@@ -1,0 +1,77 @@
+---
+/**
+ * Decorative navy-surface backdrop: faint repeating key pattern plus the
+ * large cropped teal key (brand board motif). Purely decorative.
+ */
+import { Image, getImage } from 'astro:assets';
+import keyTeal from '../assets/brand/key-teal.png';
+
+interface Props {
+  /** Show the large cropped key. */
+  bigKey?: boolean;
+  size?: 'hero' | 'page';
+}
+const { bigKey = true, size = 'page' } = Astro.props;
+const patternKey = await getImage({ src: keyTeal, height: 56, format: 'webp' });
+---
+
+<div class:list={['kb', `kb--${size}`]} aria-hidden="true" style={`--kb-pattern:url(${patternKey.src})`}>
+  <div class="kb__pattern"></div>
+  {
+    bigKey && (
+      <Image src={keyTeal} alt="" width={520} format="webp" loading="eager" class="kb__key" />
+    )
+  }
+</div>
+
+<style>
+  .kb {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .kb__pattern {
+    position: absolute;
+    inset: 0;
+    background-image: var(--kb-pattern);
+    background-size: 21px 36px;
+    background-repeat: space;
+    opacity: 0.05;
+    /* Only a soft patch of pattern in the top-end corner */
+    mask-image: radial-gradient(70% 90% at 100% 0%, #000 0%, transparent 70%);
+    -webkit-mask-image: radial-gradient(70% 90% at 100% 0%, #000 0%, transparent 70%);
+  }
+  .kb__key {
+    position: absolute;
+    width: auto;
+    opacity: 0.14;
+    transform: rotate(-14deg);
+  }
+  .kb--hero .kb__key {
+    height: 132%;
+    inset-block-start: -8%;
+    inset-inline-end: -4%;
+  }
+  .kb--page .kb__key {
+    height: 170%;
+    inset-block-start: -30%;
+    inset-inline-end: 2%;
+    opacity: 0.1;
+  }
+  :global([dir='rtl']) .kb__key {
+    transform: rotate(14deg) scaleX(-1);
+  }
+  @media (max-width: 760px) {
+    .kb--hero .kb__key {
+      height: 70%;
+      inset-block-start: auto;
+      inset-block-end: -6%;
+      inset-inline-end: -18%;
+      opacity: 0.1;
+    }
+    .kb--page .kb__key {
+      inset-inline-end: -20%;
+    }
+  }
+</style>

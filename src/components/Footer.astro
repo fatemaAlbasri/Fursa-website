@@ -1,0 +1,152 @@
+---
+import Logo from './Logo.astro';
+import PendingValue from './PendingValue.astro';
+import { getContent } from '../content';
+import { site } from '../config/site';
+
+const { common } = getContent();
+const links = [...common.nav, common.contactNav];
+---
+
+<footer class="footer on-navy">
+  <div class="container footer__grid">
+    <div class="footer__brand">
+      <a href="/" aria-label={common.homeLinkLabel} class="footer__logo">
+        <Logo height={56} />
+      </a>
+      <p class="footer__line">{common.brandLine}</p>
+    </div>
+
+    <nav class="footer__col" aria-labelledby="footer-pages">
+      <h2 id="footer-pages" class="footer__heading">{common.footer.pagesHeading}</h2>
+      <ul role="list" class="footer__list">
+        {
+          links.map((item) => (
+            <li>
+              <a href={item.href} class="footer__link">
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="footer__col">
+      <h2 class="footer__heading">{common.footer.contactHeading}</h2>
+      <ul role="list" class="footer__list">
+        <li>
+          <PendingValue
+            href={site.contact.email ? `mailto:${site.contact.email}` : null}
+            label={site.contact.email ?? common.footer.emailLabel}
+            icon="mail"
+            tone="dark"
+          />
+        </li>
+      </ul>
+      <h2 class="footer__heading footer__heading--spaced">{common.footer.linkedInHeading}</h2>
+      <ul role="list" class="footer__list">
+        {
+          common.team.map((m) => (
+            <li>
+              <PendingValue
+                href={site.teamLinkedIn[m.id]}
+                label={m.name}
+                icon="linkedin"
+                tone="dark"
+                external
+                ariaLabel={`${m.name} on LinkedIn`}
+              />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+
+  <div class="container footer__bottom">
+    <p>{common.footer.copyright}</p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    position: relative;
+    background: var(--navy-950);
+    padding-block: clamp(56px, 7vw, 88px) 28px;
+    overflow: clip;
+  }
+  .footer::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    width: 260px;
+    aspect-ratio: 1;
+    border-end-start-radius: 100%;
+    background: var(--navy);
+    pointer-events: none;
+  }
+  .footer__grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1.2fr;
+    gap: 48px;
+  }
+  .footer__line {
+    margin-block-start: 18px;
+    color: var(--on-navy-muted);
+    font-weight: 600;
+    font-size: 1.0625rem;
+  }
+  .footer__logo {
+    display: inline-flex;
+    border-radius: 8px;
+  }
+  .footer__heading {
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-block-end: 16px;
+  }
+  .footer__heading--spaced {
+    margin-block-start: 28px;
+  }
+  .footer__list {
+    display: grid;
+    gap: 10px;
+  }
+  .footer__link {
+    color: var(--on-navy-muted);
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.2s;
+  }
+  .footer__link:hover {
+    color: var(--white);
+  }
+  .footer__bottom {
+    position: relative;
+    margin-block-start: 56px;
+    padding-block-start: 24px;
+    border-block-start: 1px solid var(--line-on-navy);
+    color: var(--on-navy-muted);
+    font-size: var(--fs-small);
+  }
+  @media (max-width: 860px) {
+    .footer__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .footer__brand {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 520px) {
+    .footer__grid {
+      grid-template-columns: 1fr;
+      gap: 36px;
+    }
+  }
+</style>

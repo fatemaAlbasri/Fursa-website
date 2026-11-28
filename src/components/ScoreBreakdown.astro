@@ -1,0 +1,144 @@
+---
+/**
+ * Match-score breakdown using the approved ranking weights. Real data only.
+ */
+import Icon from './Icon.astro';
+import { getContent } from '../content';
+
+interface Props {
+  variant?: 'floating' | 'flat';
+  showIntro?: boolean;
+  headingLevel?: 'h2' | 'h3' | 'p';
+}
+const { variant = 'flat', showIntro = true, headingLevel: Tag = 'p' } = Astro.props;
+const { common } = getContent();
+const { ranking } = common;
+---
+
+<div class:list={['sb', `sb--${variant}`]} data-animate>
+  <div class="sb__head">
+    <span class="sb__badge"><Icon name="ranking" size={20} /></span>
+    <div>
+      <Tag class="sb__title">{ranking.title}</Tag>
+      {showIntro && <p class="sb__intro">{ranking.intro}</p>}
+    </div>
+  </div>
+
+  <ul role="list" class="sb__list">
+    {
+      ranking.weights.map((w, i) => (
+        <li class="sb__row" style={`--w:${w.value}; --i:${i}`}>
+          <div class="sb__label">
+            <span>{w.label}</span>
+            <span class="sb__value">{w.value}%</span>
+          </div>
+          <span class="sb__track" aria-hidden="true">
+            <span class="sb__fill" />
+          </span>
+        </li>
+      ))
+    }
+  </ul>
+
+  <p class="sb__note">
+    <Icon name="check" size={18} />
+    {ranking.note}
+  </p>
+</div>
+
+<style>
+  .sb {
+    display: grid;
+    gap: 22px;
+    padding: clamp(22px, 3vw, 32px);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    color: var(--ink);
+    border: 1px solid var(--line);
+  }
+  .sb--floating {
+    box-shadow: var(--shadow-lg);
+    border-color: transparent;
+  }
+  .sb__head {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .sb__badge {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--navy);
+    color: var(--teal);
+    flex-shrink: 0;
+  }
+  .sb__title {
+    font-size: 1.125rem;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+  .sb__intro {
+    font-size: var(--fs-small);
+    color: var(--ink-muted);
+    line-height: 1.5;
+  }
+  .sb__list {
+    display: grid;
+    gap: 14px;
+  }
+  .sb__label {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+    font-size: var(--fs-small);
+    margin-block-end: 6px;
+  }
+  .sb__value {
+    font-weight: 800;
+    color: var(--navy);
+    font-variant-numeric: tabular-nums;
+  }
+  .sb__track {
+    display: block;
+    height: 10px;
+    border-radius: var(--radius-pill);
+    background: var(--gray);
+    overflow: hidden;
+  }
+  .sb__fill {
+    display: block;
+    height: 100%;
+    width: calc(var(--w) * 1%);
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--teal), #36c2b1);
+    transform-origin: left center;
+  }
+  :global([dir='rtl']) .sb__fill {
+    transform-origin: right center;
+    background: linear-gradient(270deg, var(--teal), #36c2b1);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .sb .sb__fill {
+      transform: scaleX(0);
+      transition: transform 1.1s var(--ease);
+      transition-delay: calc(0.15s + var(--i) * 0.09s);
+    }
+    :global(.js) .sb:global(.is-visible) .sb__fill {
+      transform: scaleX(1);
+    }
+  }
+  .sb__note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--mint);
+    color: var(--teal-ink);
+    font-weight: 700;
+    font-size: var(--fs-small);
+  }
+</style>

@@ -1,0 +1,402 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import KeyBackdrop from '../components/KeyBackdrop.astro';
+import Button from '../components/Button.astro';
+import Section from '../components/Section.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import StatBlock from '../components/StatBlock.astro';
+import FeatureCard from '../components/FeatureCard.astro';
+import ScoreBreakdown from '../components/ScoreBreakdown.astro';
+import Icon, { type IconName } from '../components/Icon.astro';
+import { getContent } from '../content';
+import { site } from '../config/site';
+
+const { home, common } = getContent();
+const sides = [
+  { ...home.sides.seekers, icon: 'user' as IconName, tone: 'mint' },
+  { ...home.sides.employers, icon: 'briefcase' as IconName, tone: 'white' },
+];
+---
+
+<BaseLayout title={home.meta.title} description={home.meta.description}>
+  <!-- Hero -->
+  <section class="hero on-navy" aria-labelledby="hero-title">
+    <KeyBackdrop size="hero" />
+    <div class="container hero__grid">
+      <div class="hero__copy">
+        <p class="hero__eyebrow" data-reveal>
+          <span class="hero__dot" aria-hidden="true"></span>
+          {home.hero.eyebrow}
+        </p>
+        <h1 id="hero-title" class="hero__title" data-reveal style="--reveal-delay:.06s">
+          {home.hero.title}
+        </h1>
+        <p class="lead hero__intro" data-reveal style="--reveal-delay:.12s">{home.hero.intro}</p>
+        <div class="hero__ctas" data-reveal style="--reveal-delay:.18s">
+          <Button href={site.platform.findJobUrl} size="lg">{common.cta.findJob}</Button>
+          <Button href={site.platform.postJobUrl} variant="outline-light" size="lg">{common.cta.postJob}</Button>
+          <a href="/demo/" class="hero__demo">
+            <span class="hero__demo-icon"><Icon name="play" size={16} /></span>
+            {common.cta.watchDemo}
+          </a>
+        </div>
+      </div>
+      <div class="hero__visual" data-reveal style="--reveal-delay:.2s">
+        <span class="hero__arc" aria-hidden="true"></span>
+        <ScoreBreakdown variant="floating" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Why Fursa -->
+  <Section tone="light" arc="end" labelledby="why-title">
+    <div class="why">
+      <SectionHeading id="why-title" title={home.why.title} />
+      <div class="why__stats">
+        {home.why.stats.map((s, i) => <StatBlock {...s} delay={i * 0.1} />)}
+      </div>
+      <p class="why__closing" data-reveal>
+        <span class="why__key" aria-hidden="true"><Icon name="arrow" size={22} /></span>
+        {home.why.closing}
+      </p>
+    </div>
+  </Section>
+
+  <!-- Key features -->
+  <Section tone="white" labelledby="features-title">
+    <SectionHeading id="features-title" title={home.features.title} align="center" />
+    <div class="features">
+      {
+        home.features.items.map((item, i) => (
+          <FeatureCard icon={item.icon as IconName} title={item.title} text={item.text} index={i} />
+        ))
+      }
+    </div>
+  </Section>
+
+  <!-- Both sides -->
+  <Section tone="light" arc="start" labelledby="sides-title">
+    <SectionHeading id="sides-title" title={home.sides.title} />
+    <div class="sides">
+      {
+        sides.map((side, i) => (
+          <article class:list={['side', `side--${side.tone}`]} data-reveal style={`--reveal-delay:${i * 0.08}s`}>
+            <span class="side__icon">
+              <Icon name={side.icon} size={26} />
+            </span>
+            <h3 class="side__title">{side.title}</h3>
+            <ul role="list" class="side__list">
+              {side.items.map((it) => (
+                <li>
+                  <Icon name="check" size={18} />
+                  {it}
+                </li>
+              ))}
+            </ul>
+            <a href={side.link.href} class="side__link">
+              {side.link.label}
+              <Icon name="arrow" size={18} />
+            </a>
+          </article>
+        ))
+      }
+    </div>
+  </Section>
+
+  <!-- Demo teaser -->
+  <Section tone="navy" arc="end" labelledby="demo-title" tight>
+    <div class="teaser">
+      <div class="teaser__copy" data-reveal>
+        <h2 id="demo-title" class="teaser__title">{home.demoTeaser.title}</h2>
+        <p class="lead">{home.demoTeaser.text}</p>
+      </div>
+      <div data-reveal style="--reveal-delay:.1s">
+        <Button href="/demo/" icon="arrow" size="lg">{common.cta.watchDemo}</Button>
+      </div>
+    </div>
+  </Section>
+
+  <!-- Closing CTA -->
+  <Section tone="mint" labelledby="closing-title">
+    <div class="closing" data-reveal>
+      <h2 id="closing-title" class="closing__title">{home.closing.title}</h2>
+      <p class="lead closing__text">{home.closing.text}</p>
+      <div class="closing__ctas">
+        <Button href={site.platform.findJobUrl} variant="navy" size="lg">{common.cta.findJob}</Button>
+        <Button href={site.platform.postJobUrl} variant="outline" size="lg">{common.cta.postJob}</Button>
+      </div>
+    </div>
+  </Section>
+</BaseLayout>
+
+<style>
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative;
+    background:
+      radial-gradient(1200px 600px at 85% 10%, rgba(0, 168, 150, 0.14), transparent 60%),
+      var(--navy);
+    padding-block: clamp(56px, 8vw, 112px) clamp(80px, 10vw, 136px);
+    overflow: clip;
+  }
+  .hero__grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: clamp(40px, 6vw, 88px);
+    align-items: center;
+  }
+  .hero__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 14px 6px 10px;
+    border-radius: var(--radius-pill);
+    background: rgba(0, 168, 150, 0.12);
+    border: 1px solid rgba(0, 168, 150, 0.3);
+    color: #9ee6dc;
+    font-size: var(--fs-small);
+    font-weight: 600;
+  }
+  .hero__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--teal);
+    box-shadow: 0 0 0 4px rgba(0, 168, 150, 0.25);
+  }
+  .hero__title {
+    margin-block-start: 22px;
+    font-size: var(--fs-display);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+  }
+  .hero__intro {
+    margin-block-start: 22px;
+    max-width: 58ch;
+  }
+  .hero__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin-block-start: 36px;
+  }
+  .hero__demo {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 54px;
+    padding-inline: 6px 10px;
+    font-weight: 700;
+    color: var(--white);
+    text-decoration: none;
+  }
+  .hero__demo-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--white);
+    color: var(--navy);
+    padding-inline-start: 2px;
+    transition:
+      transform 0.25s var(--ease),
+      box-shadow 0.25s;
+  }
+  .hero__demo:hover .hero__demo-icon {
+    transform: scale(1.08);
+    box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.12);
+  }
+  .hero__visual {
+    position: relative;
+    max-width: 460px;
+    justify-self: end;
+    width: 100%;
+  }
+  /* Teal quarter-arc tucked behind the card: only its curved edge shows */
+  .hero__arc {
+    position: absolute;
+    inset-block-end: -40px;
+    inset-inline-start: -40px;
+    width: 180px;
+    aspect-ratio: 1;
+    border-end-start-radius: 100%;
+    background: var(--teal);
+  }
+  .hero__visual :global(.sb) {
+    position: relative;
+  }
+
+  /* ---------- Why ---------- */
+  .why__stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(16px, 3vw, 28px);
+  }
+  .why__closing {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-block-start: clamp(28px, 4vw, 44px);
+    font-size: clamp(1.375rem, 1.1rem + 1vw, 1.875rem);
+    font-weight: 800;
+    line-height: 1.3;
+  }
+  .why__key {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--teal);
+    color: var(--navy);
+    flex-shrink: 0;
+  }
+
+  /* ---------- Features ---------- */
+  .features {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(16px, 2vw, 24px);
+  }
+
+  /* ---------- Sides ---------- */
+  .sides {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(16px, 3vw, 28px);
+  }
+  .side {
+    display: grid;
+    align-content: start;
+    gap: 18px;
+    padding: clamp(28px, 4vw, 44px);
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--line);
+  }
+  .side--mint {
+    background: var(--mint);
+    border-color: var(--mint-strong);
+  }
+  .side--white {
+    background: var(--white);
+  }
+  .side__icon {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: var(--navy);
+    color: var(--teal);
+  }
+  .side__title {
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  }
+  .side__list {
+    display: grid;
+    gap: 12px;
+    font-weight: 600;
+  }
+  .side__list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .side__list :global(.icon) {
+    color: var(--teal-ink);
+  }
+  .side__link {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-block-start: 8px;
+    font-weight: 700;
+    color: var(--navy);
+    text-decoration: none;
+    border-block-end: 2px solid var(--teal);
+    padding-block-end: 2px;
+  }
+  .side__link :global(.icon) {
+    transition: transform 0.2s var(--ease);
+  }
+  .side__link:hover :global(.icon) {
+    transform: translateX(4px);
+  }
+
+  /* ---------- Teaser ---------- */
+  .teaser {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px 48px;
+  }
+  .teaser__copy {
+    display: grid;
+    gap: 12px;
+    max-width: 640px;
+  }
+  .teaser__title {
+    font-size: var(--fs-h2);
+  }
+
+  /* ---------- Closing ---------- */
+  .closing {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 18px;
+    max-width: 760px;
+    margin-inline: auto;
+  }
+  .closing__title {
+    font-size: var(--fs-h1);
+  }
+  .closing__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    margin-block-start: 14px;
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1080px) {
+    .features {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 960px) {
+    .hero__grid {
+      grid-template-columns: 1fr;
+    }
+    .hero__visual {
+      justify-self: start;
+      max-width: 520px;
+    }
+  }
+  @media (max-width: 720px) {
+    .why__stats,
+    .sides {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 560px) {
+    .features {
+      grid-template-columns: 1fr;
+    }
+    .hero__ctas :global(.btn) {
+      width: 100%;
+    }
+    .hero__arc {
+      width: 120px;
+      inset-block-end: -24px;
+      inset-inline-start: -12px;
+    }
+  }
+</style>

@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Section from '../components/Section.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import VideoEmbed from '../components/VideoEmbed.astro';
+import StepTimeline from '../components/StepTimeline.astro';
+import { getContent } from '../content';
+import { site } from '../config/site';
+
+const { demo } = getContent();
+---
+
+<BaseLayout title={demo.meta.title} description={demo.meta.description}>
+  <PageHero title={demo.hero.title} lead={demo.hero.lead} />
+
+  <Section tone="light" labelledby="video-title" class="video-section">
+    <h2 id="video-title" class="sr-only">{demo.video.title}</h2>
+    <div class="video-wrap">
+      <VideoEmbed url={site.demoVideoEmbedUrl} title={demo.video.title} />
+    </div>
+  </Section>
+
+  <Section tone="white" arc="end" labelledby="steps-title">
+    <div class="steps">
+      <SectionHeading id="steps-title" title={demo.steps.title} />
+      <StepTimeline steps={demo.steps.items} />
+    </div>
+  </Section>
+</BaseLayout>
+
+<style>
+  /* :global — Section is a child component; scoped page styles don't reach it */
+  :global(.video-section) {
+    padding-block-start: 0 !important;
+  }
+  .video-wrap {
+    max-width: 1040px;
+    margin-inline: auto;
+    margin-block-start: calc(var(--section-y) * -0.45);
+    position: relative;
+    z-index: 2;
+  }
+  .steps {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+    gap: clamp(24px, 5vw, 72px);
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .steps {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

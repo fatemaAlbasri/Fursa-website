@@ -1,0 +1,258 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { getContent } from '../content';
+
+const { common } = getContent();
+
+const normalize = (p: string) => (p.endsWith('/') ? p : `${p}/`);
+const current = normalize(Astro.url.pathname);
+const isActive = (href: string) => normalize(href) === current;
+const links = [...common.nav, common.contactNav];
+---
+
+<header class="header on-navy" data-header>
+  <div class="container header__bar">
+    <a href="/" class="header__brand" aria-label={common.homeLinkLabel}>
+      <Logo height={42} />
+    </a>
+
+    <nav class="header__nav" aria-label="Main">
+      <ul role="list" class="header__links">
+        {
+          common.nav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class:list={['header__link', { 'is-active': isActive(item.href) }]}
+                aria-current={isActive(item.href) ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a
+        href={common.contactNav.href}
+        class:list={['header__cta', { 'is-active': isActive(common.contactNav.href) }]}
+        aria-current={isActive(common.contactNav.href) ? 'page' : undefined}
+      >
+        {common.contactNav.label}
+      </a>
+    </nav>
+
+    <button
+      type="button"
+      class="header__toggle"
+      aria-expanded="false"
+      aria-controls="mobile-nav"
+      data-nav-toggle
+      data-label-open={common.menuOpen}
+      data-label-close={common.menuClose}
+    >
+      <span class="sr-only" data-nav-toggle-label>{common.menuOpen}</span>
+      <Icon name="menu" class="header__icon-open" />
+      <Icon name="close" class="header__icon-close" />
+    </button>
+  </div>
+
+  <div id="mobile-nav" class="mobile-nav" hidden data-mobile-nav>
+    <nav aria-label="Mobile" class="container">
+      <ul role="list" class="mobile-nav__list">
+        {
+          links.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class:list={['mobile-nav__link', { 'is-active': isActive(item.href) }]}
+                aria-current={isActive(item.href) ? 'page' : undefined}
+              >
+                {item.label}
+                <Icon name="arrow" size={20} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mobile-nav__line">{common.brandLine}</p>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    /* Solid (no backdrop-filter): a filter would become the containing block
+       for the fixed mobile panel and clip it to the header. */
+    background: var(--navy);
+    border-block-end: 1px solid transparent;
+    transition:
+      border-color 0.3s,
+      box-shadow 0.3s;
+  }
+  .header:global(.is-scrolled) {
+    border-block-end-color: var(--line-on-navy);
+    box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.6);
+  }
+  .header__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    height: var(--header-h);
+    transition: height 0.3s var(--ease);
+  }
+  .header:global(.is-scrolled) .header__bar {
+    height: 64px;
+  }
+  .header__brand {
+    display: inline-flex;
+    border-radius: 8px;
+  }
+
+  .header__nav {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+  .header__links {
+    display: flex;
+    gap: 4px;
+  }
+  .header__link {
+    position: relative;
+    display: inline-block;
+    padding: 8px 14px;
+    font-weight: 600;
+    font-size: 0.975rem;
+    color: var(--on-navy-muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .header__link::after {
+    content: '';
+    position: absolute;
+    inset-inline: 14px;
+    bottom: 2px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--teal);
+    transform: scaleX(0);
+    transition: transform 0.3s var(--ease);
+  }
+  .header__link:hover {
+    color: var(--white);
+  }
+  .header__link:hover::after {
+    transform: scaleX(0.4);
+  }
+  .header__link.is-active {
+    color: var(--white);
+  }
+  .header__link.is-active::after {
+    transform: scaleX(1);
+  }
+
+  .header__cta {
+    display: inline-flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 8px 20px;
+    border-radius: 12px;
+    background: var(--teal);
+    color: var(--navy);
+    font-weight: 700;
+    font-size: 0.975rem;
+    text-decoration: none;
+    transition:
+      background-color 0.2s,
+      box-shadow 0.2s;
+  }
+  .header__cta:hover {
+    background: var(--teal-hover);
+    box-shadow: 0 8px 20px -10px rgba(0, 168, 150, 0.8);
+  }
+  .header__cta.is-active {
+    box-shadow:
+      0 0 0 2px var(--navy),
+      0 0 0 4px var(--teal);
+  }
+
+  .header__toggle {
+    display: none;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    border: 1px solid var(--line-on-navy);
+    background: transparent;
+    color: var(--white);
+  }
+  .header__toggle :global(.header__icon-close) {
+    display: none;
+  }
+  .header__toggle[aria-expanded='true'] :global(.header__icon-open) {
+    display: none;
+  }
+  .header__toggle[aria-expanded='true'] :global(.header__icon-close) {
+    display: block;
+  }
+
+  /* Mobile panel */
+  .mobile-nav {
+    position: fixed;
+    inset: var(--header-h) 0 0 0;
+    background: var(--navy);
+    overflow-y: auto;
+    padding-block: 24px 40px;
+    border-block-start: 1px solid var(--line-on-navy);
+  }
+  .header:global(.is-scrolled) .mobile-nav {
+    inset-block-start: 64px;
+  }
+  .mobile-nav[hidden] {
+    display: none;
+  }
+  .mobile-nav__list {
+    display: grid;
+  }
+  .mobile-nav__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 4px;
+    font-size: 1.375rem;
+    font-weight: 700;
+    color: var(--white);
+    text-decoration: none;
+    border-block-end: 1px solid var(--line-on-navy);
+  }
+  .mobile-nav__link :global(.icon) {
+    color: var(--teal);
+  }
+  .mobile-nav__link.is-active {
+    color: var(--teal);
+  }
+  .mobile-nav__line {
+    margin-block-start: 32px;
+    color: var(--on-navy-muted);
+    font-weight: 600;
+  }
+
+  @media (max-width: 960px) {
+    .header__nav {
+      display: none;
+    }
+    .header__toggle {
+      display: grid;
+    }
+  }
+  @media (min-width: 961px) {
+    .mobile-nav {
+      display: none !important;
+    }
+  }
+</style>

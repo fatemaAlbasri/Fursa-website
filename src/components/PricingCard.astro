@@ -1,0 +1,119 @@
+---
+import Icon from './Icon.astro';
+import Button from './Button.astro';
+
+interface Props {
+  name: string;
+  currency: string;
+  price: string;
+  period?: string;
+  note?: string;
+  features: readonly string[];
+  ctaLabel: string;
+  ctaHref: string | null;
+  index?: number;
+}
+const { name, currency, price, period, note, features, ctaLabel, ctaHref, index = 0 } = Astro.props;
+---
+
+<article class="pc" data-reveal style={`--reveal-delay:${index * 0.07}s`}>
+  <h4 class="pc__name">{name}</h4>
+  <p class="pc__price">
+    <span class="pc__currency">{currency}</span>
+    <span class="pc__amount">{price}</span>
+    {period && <span class="pc__period">{period}</span>}
+  </p>
+  {note && <p class="pc__note">{note}</p>}
+  <ul role="list" class="pc__features">
+    {
+      features.map((f) => (
+        <li>
+          <Icon name="check" size={18} />
+          <span>{f}</span>
+        </li>
+      ))
+    }
+  </ul>
+  <div class="pc__cta">
+    <Button href={ctaHref} variant="outline">{ctaLabel}</Button>
+  </div>
+</article>
+
+<style>
+  .pc {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: clamp(24px, 3vw, 32px);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    border: 1px solid var(--line);
+    transition:
+      box-shadow 0.35s var(--ease),
+      border-color 0.35s;
+  }
+  .pc:hover {
+    box-shadow: var(--shadow);
+    border-color: var(--mint-strong);
+  }
+  .pc__name {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+  .pc__price {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  .pc__currency {
+    font-weight: 700;
+    color: var(--teal-ink);
+  }
+  .pc__amount {
+    font-size: clamp(2.5rem, 2rem + 1.5vw, 3rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .pc__period {
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+  .pc__note {
+    align-self: flex-start;
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    color: var(--teal-ink);
+    background: var(--mint);
+    padding: 2px 10px;
+    border-radius: var(--radius-pill);
+  }
+  .pc__features {
+    flex: 1;
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    padding-block: 14px 8px;
+    border-block-start: 1px solid var(--line);
+    margin-block-start: 6px;
+  }
+  .pc__features li {
+    display: flex;
+    gap: 10px;
+    line-height: 1.5;
+  }
+  .pc__features :global(.icon) {
+    color: var(--teal-ink);
+    margin-block-start: 3px;
+  }
+  .pc__cta {
+    margin-block-start: 12px;
+  }
+  .pc__cta :global(.btn) {
+    width: 100%;
+  }
+</style>

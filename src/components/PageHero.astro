@@ -1,0 +1,62 @@
+---
+import KeyBackdrop from './KeyBackdrop.astro';
+
+interface Props {
+  title: string;
+  lead?: string;
+  eyebrow?: string;
+}
+const { title, lead, eyebrow } = Astro.props;
+---
+
+<section class="ph on-navy">
+  <KeyBackdrop size="page" />
+  <div class="container ph__inner">
+    {eyebrow && <p class="eyebrow" data-reveal>{eyebrow}</p>}
+    <h1 class="ph__title" data-reveal>{title}</h1>
+    {lead && <p class="lead ph__lead" data-reveal style="--reveal-delay:.08s">{lead}</p>}
+    <slot />
+  </div>
+  <span class="ph__arc" aria-hidden="true"></span>
+</section>
+
+<style>
+  .ph {
+    position: relative;
+    background: var(--navy);
+    padding-block: clamp(64px, 8vw, 112px) clamp(72px, 9vw, 120px);
+    overflow: clip;
+  }
+  .ph__inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 18px;
+    justify-items: start;
+  }
+  .ph__title {
+    font-size: var(--fs-h1);
+    max-width: 18ch;
+  }
+  .ph__lead {
+    max-width: 62ch;
+  }
+  /* soft mint quarter-arc that "lands" the hero into the page */
+  .ph__arc {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    width: clamp(90px, 12vw, 160px);
+    aspect-ratio: 1;
+    border-start-end-radius: 100%;
+    background: var(--teal);
+    opacity: 0.9;
+  }
+  .ph__arc::after {
+    content: '';
+    position: absolute;
+    inset: 40% 40% 0 0;
+    border-start-end-radius: 100%;
+    background: var(--mint);
+  }
+</style>

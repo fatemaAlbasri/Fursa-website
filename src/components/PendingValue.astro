@@ -1,0 +1,68 @@
+---
+/**
+ * Shows a link when `href` is set; otherwise shows the label (non-clickable)
+ * with a "Coming soon" badge. Used for emails, LinkedIn profiles, etc.
+ */
+import Icon, { type IconName } from './Icon.astro';
+import PendingBadge from './PendingBadge.astro';
+
+interface Props {
+  href: string | null;
+  label: string;
+  icon?: IconName;
+  tone?: 'light' | 'dark';
+  external?: boolean;
+  /** Accessible name for the link when the visible label is not descriptive. */
+  ariaLabel?: string;
+}
+const { href, label, icon, tone = 'light', external = false, ariaLabel } = Astro.props;
+---
+
+{
+  href ? (
+    <a
+      class:list={['pv', `pv--${tone}`, 'pv--link']}
+      href={href}
+      aria-label={ariaLabel}
+      {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+    >
+      {icon && <Icon name={icon} size={18} />}
+      <span>{label}</span>
+    </a>
+  ) : (
+    <span class:list={['pv', `pv--${tone}`]}>
+      {icon && <Icon name={icon} size={18} />}
+      <span>{label}</span>
+      <PendingBadge tone={tone} />
+    </span>
+  )
+}
+
+<style>
+  .pv {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .pv--light {
+    color: var(--ink);
+  }
+  .pv--dark {
+    color: var(--on-navy-muted);
+  }
+  .pv :global(.icon) {
+    color: var(--teal-ink);
+  }
+  .pv--dark :global(.icon) {
+    color: var(--teal);
+  }
+  .pv--link:hover {
+    color: var(--teal-ink);
+  }
+  .pv--dark.pv--link:hover {
+    color: var(--white);
+  }
+</style>

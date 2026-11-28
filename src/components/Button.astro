@@ -1,0 +1,176 @@
+---
+/**
+ * Button / link-button.
+ * - `href` string  → normal link.
+ * - `href` null    → PENDING: rendered as non-interactive text with a
+ *                    "Coming soon" label (not focusable, not clickable).
+ */
+import Icon, { type IconName } from './Icon.astro';
+import { getContent } from '../content';
+
+interface Props {
+  href: string | null;
+  variant?: 'primary' | 'navy' | 'outline' | 'outline-light';
+  icon?: IconName;
+  iconPosition?: 'start' | 'end';
+  size?: 'md' | 'lg';
+  external?: boolean;
+  class?: string;
+}
+
+const {
+  href,
+  variant = 'primary',
+  icon,
+  iconPosition = 'end',
+  size = 'md',
+  external = false,
+  class: className,
+} = Astro.props;
+
+const { common } = getContent();
+const pending = href === null;
+const classes = ['btn', `btn--${variant}`, `btn--${size}`, className, { 'is-pending': pending }];
+---
+
+{
+  pending ? (
+    <span class:list={classes} aria-disabled="true">
+      <span class="btn__label"><slot /></span>
+      <span class="sr-only">, </span>
+      <span class="btn__pending">{common.pendingLabel}</span>
+    </span>
+  ) : (
+    <a
+      class:list={classes}
+      href={href}
+      {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+    >
+      {icon && iconPosition === 'start' && <Icon name={icon} size={20} />}
+      <span class="btn__label"><slot /></span>
+      {icon && iconPosition === 'end' && <Icon name={icon} size={20} class="btn__icon-end" />}
+    </a>
+  )
+}
+
+<style>
+  .btn {
+    --btn-bg: var(--teal);
+    --btn-fg: var(--navy);
+    --btn-border: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 10px 22px;
+    border-radius: 12px;
+    border: 1.5px solid var(--btn-border);
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color 0.2s,
+      border-color 0.2s,
+      color 0.2s,
+      transform 0.2s var(--ease),
+      box-shadow 0.2s;
+  }
+  .btn--lg {
+    min-height: 54px;
+    padding: 12px 26px;
+    font-size: 1.0625rem;
+  }
+  .btn--navy {
+    --btn-bg: var(--navy);
+    --btn-fg: var(--white);
+  }
+  .btn--outline {
+    --btn-bg: transparent;
+    --btn-fg: var(--navy);
+    --btn-border: color-mix(in srgb, var(--navy) 22%, transparent);
+  }
+  .btn--outline-light {
+    --btn-bg: transparent;
+    --btn-fg: var(--white);
+    --btn-border: rgba(255, 255, 255, 0.28);
+  }
+
+  a.btn:hover {
+    transform: translateY(-1px);
+  }
+  a.btn--primary:hover {
+    --btn-bg: var(--teal-hover);
+    box-shadow: 0 10px 24px -10px rgba(0, 168, 150, 0.7);
+  }
+  a.btn--navy:hover {
+    --btn-bg: var(--navy-700);
+  }
+  a.btn--outline:hover {
+    --btn-border: var(--navy);
+    --btn-bg: rgba(14, 42, 71, 0.04);
+  }
+  a.btn--outline-light:hover {
+    --btn-border: rgba(255, 255, 255, 0.7);
+    --btn-bg: rgba(255, 255, 255, 0.06);
+  }
+  .btn__icon-end {
+    transition: transform 0.2s var(--ease);
+  }
+  a.btn:hover .btn__icon-end {
+    transform: translateX(3px);
+  }
+  :global([dir='rtl']) a.btn:hover .btn__icon-end {
+    transform: scaleX(-1) translateX(3px);
+  }
+
+  /* Pending: same footprint, calm & clearly unavailable */
+  .btn.is-pending {
+    cursor: default;
+    user-select: none;
+    gap: 12px;
+  }
+  .btn--primary.is-pending {
+    --btn-bg: color-mix(in srgb, var(--teal) 22%, transparent);
+    --btn-fg: var(--white);
+    --btn-border: color-mix(in srgb, var(--teal) 40%, transparent);
+  }
+  :global(.surface-light) .btn--primary.is-pending,
+  .btn--navy.is-pending,
+  .btn--outline.is-pending {
+    --btn-bg: var(--mint);
+    --btn-fg: var(--navy);
+    --btn-border: var(--mint-strong);
+  }
+  :global(.section--mint) .btn.is-pending {
+    --btn-bg: var(--white);
+  }
+  :global(.section--mint) .btn.is-pending .btn__pending {
+    background: var(--mint);
+  }
+  .btn--outline-light.is-pending {
+    --btn-bg: rgba(255, 255, 255, 0.04);
+    --btn-fg: rgba(255, 255, 255, 0.85);
+    --btn-border: rgba(255, 255, 255, 0.18);
+  }
+  .btn__pending {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.14);
+    opacity: 0.95;
+  }
+  :global(.surface-light) .btn--primary.is-pending .btn__pending,
+  .btn--navy.is-pending .btn__pending,
+  .btn--outline.is-pending .btn__pending {
+    background: var(--white);
+    color: var(--teal-ink);
+  }
+</style>

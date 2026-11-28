@@ -1,0 +1,35 @@
+---
+interface Props {
+  id?: string;
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  align?: 'start' | 'center';
+  as?: 'h2' | 'h3';
+  class?: string;
+}
+const { id, eyebrow, title, lead, align = 'start', as: Tag = 'h2', class: className } = Astro.props;
+---
+
+<header class:list={['sh', `sh--${align}`, className]} data-reveal>
+  {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+  <Tag id={id} class="sh__title">{title}</Tag>
+  {lead && <p class="lead sh__lead">{lead}</p>}
+</header>
+
+<style>
+  .sh {
+    display: grid;
+    gap: 14px;
+    max-width: 720px;
+    margin-block-end: clamp(36px, 5vw, 56px);
+  }
+  .sh--center {
+    margin-inline: auto;
+    text-align: center;
+    justify-items: center;
+  }
+  .sh__title {
+    font-size: var(--fs-h2);
+  }
+</style>

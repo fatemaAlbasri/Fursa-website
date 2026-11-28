@@ -1,0 +1,89 @@
+---
+/**
+ * 16:9 video frame. With a URL it embeds the player; while the URL is
+ * pending it shows a branded, non-interactive "Coming soon" poster.
+ */
+import Icon from './Icon.astro';
+import PendingBadge from './PendingBadge.astro';
+import KeyBackdrop from './KeyBackdrop.astro';
+
+interface Props {
+  url: string | null;
+  title: string;
+}
+const { url, title } = Astro.props;
+---
+
+<div class="ve" data-reveal>
+  {
+    url ? (
+      <iframe
+        src={url}
+        title={title}
+        loading="lazy"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen
+      />
+    ) : (
+      <div class="ve__poster on-navy" role="img" aria-label={`${title}: coming soon`}>
+        <KeyBackdrop size="page" />
+        <span class="ve__play" aria-hidden="true">
+          <Icon name="play" size={34} />
+        </span>
+        <span class="ve__caption" aria-hidden="true">
+          <span>{title}</span>
+          <PendingBadge tone="dark" />
+        </span>
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .ve {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    background: var(--navy);
+    box-shadow: var(--shadow-lg);
+  }
+  .ve iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .ve__poster {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 22px;
+    padding: 24px;
+    text-align: center;
+  }
+  .ve__play {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: clamp(72px, 10vw, 104px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    color: rgba(255, 255, 255, 0.85);
+    padding-inline-start: 6px;
+  }
+  .ve__caption {
+    position: relative;
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    color: var(--on-navy-muted);
+    font-weight: 600;
+  }
+</style>

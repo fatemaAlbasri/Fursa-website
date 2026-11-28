@@ -1,0 +1,312 @@
+---
+/**
+ * Contact form prepared for Formspree.
+ * - Endpoint comes from `site.contact.formspreeEndpoint`.
+ * - While the endpoint is null the form is shown but cannot be submitted
+ *   (submit button is disabled and labelled "Coming soon").
+ * - With an endpoint: native POST works without JS; with JS it submits via
+ *   fetch and shows inline success/error messages.
+ */
+import { site } from '../config/site';
+import { getContent } from '../content';
+import PendingBadge from './PendingBadge.astro';
+
+const { contact } = getContent();
+const f = contact.form;
+const endpoint = site.contact.formspreeEndpoint;
+const pending = !endpoint;
+---
+
+<form
+  class="cf"
+  action={endpoint ?? undefined}
+  method="POST"
+  novalidate
+  data-contact-form
+  data-endpoint={endpoint ?? ''}
+  data-msg-required={f.errors.required}
+  data-msg-email={f.errors.email}
+  data-msg-success={f.success}
+  data-msg-error={f.error}
+  data-msg-sending={f.sending}
+>
+  <div class="cf__grid">
+    <div class="cf__field">
+      <label for="cf-name">{f.fullName}</label>
+      <input id="cf-name" name="name" type="text" autocomplete="name" required aria-describedby="cf-name-err" />
+      <p class="cf__error" id="cf-name-err" aria-live="polite"></p>
+    </div>
+
+    <div class="cf__field">
+      <label for="cf-email">{f.email}</label>
+      <input id="cf-email" name="email" type="email" autocomplete="email" required aria-describedby="cf-email-err" />
+      <p class="cf__error" id="cf-email-err" aria-live="polite"></p>
+    </div>
+
+    <div class="cf__field">
+      <label for="cf-role">{f.role}</label>
+      <div class="cf__select">
+        <select id="cf-role" name="role" required aria-describedby="cf-role-err">
+          <option value="" selected disabled>{f.rolePlaceholder}</option>
+          {f.roleOptions.map((o) => <option value={o}>{o}</option>)}
+        </select>
+      </div>
+      <p class="cf__error" id="cf-role-err" aria-live="polite"></p>
+    </div>
+
+    <div class="cf__field">
+      <label for="cf-subject">{f.subject}</label>
+      <input id="cf-subject" name="subject" type="text" required aria-describedby="cf-subject-err" />
+      <p class="cf__error" id="cf-subject-err" aria-live="polite"></p>
+    </div>
+
+    <div class="cf__field cf__field--full">
+      <label for="cf-message">{f.message}</label>
+      <textarea id="cf-message" name="message" rows="6" required aria-describedby="cf-message-err"></textarea>
+      <p class="cf__error" id="cf-message-err" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <!-- Formspree honeypot (spam trap): hidden from people, filled by bots -->
+  <div class="cf__trap" aria-hidden="true">
+    <label for="cf-gotcha">Leave this field empty</label>
+    <input id="cf-gotcha" type="text" name="_gotcha" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <div class="cf__actions">
+    <button type="submit" class:list={['cf__submit', { 'is-pending': pending }]} disabled={pending} aria-describedby={pending ? 'cf-pending-note' : undefined}>
+      {f.submit}
+    </button>
+    {
+      pending && (
+        <p class="cf__pending" id="cf-pending-note">
+          <PendingBadge />
+          <span>{f.pendingNote}</span>
+        </p>
+      )
+    }
+  </div>
+  <p class="cf__status" role="status" aria-live="polite" data-form-status></p>
+</form>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+
+  if (form) {
+    const d = form.dataset;
+    const status = form.querySelector<HTMLElement>('[data-form-status]')!;
+    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const fields = [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
+      'input[required], select[required], textarea[required]',
+    )];
+
+    const validate = (el: (typeof fields)[number]) => {
+      const err = document.getElementById(`${el.id}-err`);
+      let msg = '';
+      if (!el.value.trim()) msg = d.msgRequired ?? '';
+      else if (el.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim())) msg = d.msgEmail ?? '';
+      if (err) err.textContent = msg;
+      if (msg) el.setAttribute('aria-invalid', 'true');
+      else el.removeAttribute('aria-invalid');
+      return !msg;
+    };
+
+    fields.forEach((el) => {
+      el.addEventListener('blur', () => el.value && validate(el));
+      el.addEventListener('input', () => el.hasAttribute('aria-invalid') && validate(el));
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      // Never pretend to send while the integration is pending.
+      if (!d.endpoint) return;
+
+      const invalid = fields.filter((el) => !validate(el));
+      if (invalid.length) {
+        invalid[0].focus();
+        return;
+      }
+
+      const label = submit.textContent;
+      submit.disabled = true;
+      submit.textContent = d.msgSending ?? '';
+      status.className = 'cf__status';
+      status.textContent = '';
+
+      try {
+        const res = await fetch(d.endpoint, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' },
+        });
+        if (!res.ok) throw new Error(String(res.status));
+        form.reset();
+        status.classList.add('is-success');
+        status.textContent = d.msgSuccess ?? '';
+      } catch {
+        status.classList.add('is-error');
+        status.textContent = d.msgError ?? '';
+      } finally {
+        submit.disabled = false;
+        submit.textContent = label;
+      }
+    });
+  }
+</script>
+
+<style>
+  .cf {
+    display: grid;
+    gap: 24px;
+  }
+  .cf__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px 20px;
+  }
+  .cf__field {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+  }
+  .cf__field--full {
+    grid-column: 1 / -1;
+  }
+  label {
+    font-weight: 700;
+    font-size: var(--fs-small);
+  }
+  input,
+  select,
+  textarea {
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1.5px solid var(--line);
+    background: var(--white);
+    font-size: 1rem;
+    line-height: 1.5;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+  textarea {
+    resize: vertical;
+    min-height: 160px;
+  }
+  input:hover,
+  select:hover,
+  textarea:hover {
+    border-color: #c2cfdc;
+  }
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--teal-ink);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--teal) 20%, transparent);
+  }
+  [aria-invalid='true'] {
+    border-color: var(--error);
+  }
+  .cf__select {
+    position: relative;
+  }
+  .cf__select::after {
+    content: '';
+    position: absolute;
+    inset-inline-end: 18px;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    border-inline-end: 2px solid var(--ink-muted);
+    border-block-end: 2px solid var(--ink-muted);
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+  }
+  select {
+    appearance: none;
+    padding-inline-end: 44px;
+    cursor: pointer;
+  }
+  .cf__error {
+    min-height: 0;
+    color: var(--error);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+  }
+  .cf__error:empty {
+    display: none;
+  }
+  .cf__trap {
+    position: absolute;
+    inset-inline-start: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .cf__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 20px;
+  }
+  .cf__submit {
+    min-height: 54px;
+    padding: 12px 30px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--navy);
+    color: var(--white);
+    font-weight: 700;
+    font-size: 1.0625rem;
+    transition:
+      background-color 0.2s,
+      transform 0.2s var(--ease);
+  }
+  .cf__submit:not(:disabled):hover {
+    background: var(--navy-700);
+    transform: translateY(-1px);
+  }
+  .cf__submit:disabled {
+    cursor: default;
+  }
+  .cf__submit.is-pending {
+    background: var(--gray);
+    color: var(--ink-muted);
+  }
+  .cf__pending {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink-muted);
+    font-size: var(--fs-small);
+    font-weight: 600;
+  }
+  .cf__status:empty {
+    display: none;
+  }
+  .cf__status {
+    padding: 14px 16px;
+    border-radius: 12px;
+    font-weight: 600;
+  }
+  .cf__status:global(.is-success) {
+    background: var(--mint);
+    color: var(--teal-ink);
+  }
+  .cf__status:global(.is-error) {
+    background: #fdecea;
+    color: var(--error);
+  }
+  @media (max-width: 640px) {
+    .cf__grid {
+      grid-template-columns: 1fr;
+    }
+    .cf__submit {
+      width: 100%;
+    }
+  }
+</style>
