@@ -37,7 +37,7 @@ export const site = {
    * Demo video EMBED URL (e.g. "https://www.youtube-nocookie.com/embed/VIDEO_ID"
    * or "https://player.vimeo.com/video/VIDEO_ID").
    */
-  demoVideoEmbedUrl: null as Pending,
+  demoVideoEmbedUrl: 'https://www.youtube-nocookie.com/embed/GsN4B-ThvLg' as Pending,
 
   /** LinkedIn profile URLs, keyed by team member id (see content/en/common.ts). */
   teamLinkedIn: {
