@@ -6,10 +6,10 @@ export const home = {
   },
 
   hero: {
-    eyebrow: 'AI-powered recruitment platform built for Bahrain',
+    eyebrow: 'Smart CV analysis · Job matching · Transparent ranking',
     title: 'Your first career opportunity starts here.',
     intro:
-      'Fursa is an AI-powered recruitment platform built for Bahrain. We connect fresh graduates with employers by analysing CVs intelligently, matching candidates to suitable roles, and explaining every result clearly. Whether you are seeking your first position or building your first team, Fursa makes hiring fair, transparent and efficient.',
+      'Fursa is an AI-powered recruitment platform built for Bahrain. We connect fresh graduates with employers by analysing CVs intelligently, matching candidates to suitable roles, and explaining every result clearly.',
   },
 
   why: {
