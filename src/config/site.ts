@@ -24,8 +24,8 @@ export const site = {
   },
 
   contact: {
-    /** Official contact email, e.g. once the mailbox is created. */
-    email: null as Pending,
+    /** Official contact email. */
+    email: 'info@fursabh.com' as Pending,
     /**
      * Formspree form endpoint, e.g. "https://formspree.io/f/xxxxxxx".
      * While null, the contact form is shown but cannot be submitted.
@@ -41,9 +41,9 @@ export const site = {
 
   /** LinkedIn profile URLs, keyed by team member id (see content/en/common.ts). */
   teamLinkedIn: {
-    zainab: null as Pending,
-    nawraa: null as Pending,
-    fatema: null as Pending,
+    zainab: 'https://www.linkedin.com/in/zainab-almeshaimaa' as Pending,
+    nawraa: 'https://www.linkedin.com/in/nawraa-ahmed-10a98a309' as Pending,
+    fatema: 'https://www.linkedin.com/in/fatema-albasri5' as Pending,
   } satisfies Record<string, Pending>,
 };
 
