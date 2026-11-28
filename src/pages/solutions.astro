@@ -3,12 +3,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import Section from '../components/Section.astro';
 import FeatureCard from '../components/FeatureCard.astro';
-import Button from '../components/Button.astro';
 import Icon, { type IconName } from '../components/Icon.astro';
 import { getContent } from '../content';
-import { site } from '../config/site';
 
-const { solutions, common } = getContent();
+const { solutions } = getContent();
 
 type Item = {
   icon: string;
@@ -31,13 +29,11 @@ const groups = [
     ...solutions.seekers,
     icon: 'user' as IconName,
     tone: 'light' as const,
-    cta: { label: common.cta.findJob, href: site.platform.findJobUrl },
   },
   {
     ...solutions.employers,
     icon: 'briefcase' as IconName,
     tone: 'mint' as const,
-    cta: { label: common.cta.postJob, href: site.platform.postJobUrl },
   },
 ];
 ---
@@ -67,11 +63,6 @@ const groups = [
             <h2 id={`${g.id}-title`} class="group__title">
               {g.title}
             </h2>
-            <div class="group__cta">
-              <Button href={g.cta.href} variant="navy">
-                {g.cta.label}
-              </Button>
-            </div>
           </header>
           <div class="group__items">
             {(g.items as readonly Item[]).map((item, i) => {
@@ -179,9 +170,6 @@ const groups = [
   }
   .group__title {
     font-size: var(--fs-h2);
-  }
-  .group__cta {
-    margin-block-start: 6px;
   }
   .group__items {
     display: grid;
