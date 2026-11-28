@@ -1,6 +1,5 @@
 ---
 import Icon from './Icon.astro';
-import Button from './Button.astro';
 
 interface Props {
   name: string;
@@ -9,11 +8,9 @@ interface Props {
   period?: string;
   note?: string;
   features: readonly string[];
-  ctaLabel: string;
-  ctaHref: string | null;
   index?: number;
 }
-const { name, currency, price, period, note, features, ctaLabel, ctaHref, index = 0 } = Astro.props;
+const { name, currency, price, period, note, features, index = 0 } = Astro.props;
 ---
 
 <article class="pc" data-reveal style={`--reveal-delay:${index * 0.07}s`}>
@@ -34,9 +31,6 @@ const { name, currency, price, period, note, features, ctaLabel, ctaHref, index 
       ))
     }
   </ul>
-  <div class="pc__cta">
-    <Button href={ctaHref} variant="outline">{ctaLabel}</Button>
-  </div>
 </article>
 
 <style>
@@ -109,11 +103,5 @@ const { name, currency, price, period, note, features, ctaLabel, ctaHref, index 
   .pc__features :global(.icon) {
     color: var(--teal-ink);
     margin-block-start: 3px;
-  }
-  .pc__cta {
-    margin-block-start: 12px;
-  }
-  .pc__cta :global(.btn) {
-    width: 100%;
   }
 </style>
