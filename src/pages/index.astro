@@ -10,7 +10,6 @@ import ScoreBreakdown from '../components/ScoreBreakdown.astro';
 import Icon, { type IconName } from '../components/Icon.astro';
 import UniversityAffiliation from '../components/UniversityAffiliation.astro';
 import { getContent } from '../content';
-import { site } from '../config/site';
 
 const { home, common } = getContent();
 const sides = [
@@ -121,10 +120,6 @@ const sides = [
     <div class="closing" data-reveal>
       <h2 id="closing-title" class="closing__title">{home.closing.title}</h2>
       <p class="lead closing__text">{home.closing.text}</p>
-      <div class="closing__ctas">
-        <Button href={site.platform.findJobUrl} variant="navy" size="lg">{common.cta.findJob}</Button>
-        <Button href={site.platform.postJobUrl} variant="outline" size="lg">{common.cta.postJob}</Button>
-      </div>
     </div>
   </Section>
 </BaseLayout>
@@ -332,13 +327,6 @@ const sides = [
   }
   .closing__title {
     font-size: var(--fs-h1);
-  }
-  .closing__ctas {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 14px;
-    margin-block-start: 14px;
   }
 
   /* ---------- Responsive ---------- */
