@@ -67,7 +67,7 @@ const { contact, common } = getContent();
 <style>
   /* :global — Section is a child component; scoped page styles don't reach it */
   :global(.contact-section) {
-    padding-block-start: 0 !important;
+    padding-block-start: calc(var(--section-y) * 0.6) !important;
   }
   .contact {
     position: relative;
@@ -75,7 +75,6 @@ const { contact, common } = getContent();
     display: grid;
     grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
     gap: clamp(16px, 3vw, 28px);
-    margin-block-start: calc(var(--section-y) * -0.45);
     align-items: start;
   }
   .contact__form {
