@@ -101,30 +101,9 @@ const { eyebrow, title, lead } = Astro.props;
     background: var(--mint);
   }
 
-  /* Subtle motion: text fades up on load (plain CSS, never waits for JS); the key floats. */
-  .ph__eyebrow,
-  .ph__title,
-  .ph__lead {
-    animation: ph-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  .ph__title {
-    animation-delay: 0.06s;
-  }
-  .ph__lead {
-    animation-delay: 0.12s;
-  }
+  /* The text shows immediately (no load animation); only the key floats gently. */
   .ph__key {
     animation: ph-float 7s ease-in-out infinite alternate;
-  }
-  @keyframes ph-in {
-    from {
-      opacity: 0;
-      transform: translateY(16px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
   }
   @keyframes ph-float {
     from {
@@ -135,9 +114,6 @@ const { eyebrow, title, lead } = Astro.props;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .ph__eyebrow,
-    .ph__title,
-    .ph__lead,
     .ph__key {
       animation: none;
     }

@@ -90,12 +90,13 @@ if (toggle && panel) {
     }
   });
 
-  // Tapping a link: hide the menu instantly (no fade), then let the browser go to the
-  // page straight away. The only motion is the normal page change, so nothing overlaps.
+  // Tapping a link: close the menu completely right away (hidden, scroll unlocked),
+  // before the browser navigates, so the open menu never stays on screen.
   panel.addEventListener('click', (e) => {
     if (!(e.target as HTMLElement).closest('a[href]')) return;
     panel.classList.remove('is-open');
     panel.hidden = true;
+    document.body.style.overflow = '';
     setOpen(false, false);
   });
 

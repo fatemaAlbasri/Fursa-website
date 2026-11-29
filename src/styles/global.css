@@ -183,18 +183,3 @@ p {
     transform: translateY(18px);
   }
 }
-
-/* Smooth cross-fade between pages (cross-document view transitions).
-   Unsupported browsers just load normally. The header stays still. */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-}
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 0.25s;
-}
-[data-header] {
-  view-transition-name: site-header;
-}
