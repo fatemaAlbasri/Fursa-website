@@ -60,8 +60,8 @@ const isActive = (href: string) => normalize(href) === current;
     <nav aria-label="Mobile" class="container mobile-nav__inner" tabindex="-1" data-mobile-nav-inner>
       <ul role="list" class="mobile-nav__list">
         {
-          common.nav.map((item, i) => (
-            <li style={`--i:${i}`}>
+          common.nav.map((item) => (
+            <li>
               <a
                 href={item.href}
                 class:list={['mobile-nav__link', { 'is-active': isActive(item.href) }]}
@@ -78,7 +78,6 @@ const isActive = (href: string) => normalize(href) === current;
         href={common.contactNav.href}
         class:list={['mobile-nav__cta', { 'is-active': isActive(common.contactNav.href) }]}
         aria-current={isActive(common.contactNav.href) ? 'page' : undefined}
-        style={`--i:${common.nav.length}`}
       >
         {common.contactNav.label}
         <Icon name="arrow" size={20} class="icon-directional" />
@@ -294,37 +293,23 @@ const isActive = (href: string) => normalize(href) === current;
     text-decoration: none;
   }
 
-  /* Open / close animation (main.ts adds .is-open after un-hiding the panel). */
+  /* Open / close: one quick fade-and-slide for the whole panel, so every link is
+     there (and tappable) straight away. main.ts adds .is-open after un-hiding it. */
   @media (prefers-reduced-motion: no-preference) {
     .mobile-nav {
       opacity: 0;
-      transform: translateY(-8px);
+      transform: translateY(-6px);
       transition:
-        opacity 0.25s var(--ease),
-        transform 0.35s var(--ease);
+        opacity 0.18s ease-out,
+        transform 0.18s ease-out;
     }
     .mobile-nav:global(.is-open) {
       opacity: 1;
       transform: none;
     }
-    .mobile-nav:global(.is-open) .mobile-nav__list li,
-    .mobile-nav:global(.is-open) .mobile-nav__cta {
-      animation: menu-in 0.45s var(--ease) both;
-      animation-delay: calc(var(--i, 0) * 45ms + 60ms);
-    }
     .header__toggle[aria-expanded='true'] :global(.header__icon-close),
     .header__toggle[aria-expanded='false'] :global(.header__icon-open) {
-      animation: icon-turn 0.3s var(--ease);
-    }
-  }
-  @keyframes menu-in {
-    from {
-      opacity: 0;
-      transform: translateY(12px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
+      animation: icon-turn 0.2s ease-out;
     }
   }
   @keyframes icon-turn {

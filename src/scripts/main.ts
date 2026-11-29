@@ -60,8 +60,8 @@ if (toggle && panel) {
       else panelInner?.focus({ preventScroll: true });
     } else {
       panel.classList.remove('is-open');
-      // Let the fade-out finish before hiding (instant with reduced motion).
-      hideTimer = window.setTimeout(() => (panel.hidden = true), reduceMotion ? 0 : 250);
+      // Let the short fade-out finish before hiding (instant with reduced motion).
+      hideTimer = window.setTimeout(() => (panel.hidden = true), reduceMotion ? 0 : 180);
       if (restoreFocus) toggle.focus();
     }
   };
@@ -90,9 +90,23 @@ if (toggle && panel) {
     }
   });
 
-  // Same-page anchors should close the panel.
+  // Tapping a link: hide the menu instantly (no fade), then let the browser go to the
+  // page straight away. The only motion is the normal page change, so nothing overlaps.
   panel.addEventListener('click', (e) => {
-    if ((e.target as HTMLElement).closest('a')) setOpen(false, false);
+    if (!(e.target as HTMLElement).closest('a[href]')) return;
+    panel.classList.remove('is-open');
+    panel.hidden = true;
+    setOpen(false, false);
+  });
+
+  // Coming back with the browser's Back button can restore the page with the menu
+  // still open (back/forward cache): close it instantly.
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted && isOpen()) {
+      panel.classList.remove('is-open');
+      panel.hidden = true;
+      setOpen(false, false);
+    }
   });
 
   window.matchMedia('(min-width: 961px)').addEventListener('change', (e) => {
