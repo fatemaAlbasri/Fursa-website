@@ -27,7 +27,7 @@ const benefitGroups = [
     <div class="benefits">
       {
         benefitGroups.map((g, gi) => (
-          <article class:list={['benefit', { 'benefit--alt': gi === 1 }]} data-reveal style={`--reveal-delay:${gi * 0.08}s`}>
+          <article class="benefit" data-reveal style={`--reveal-delay:${gi * 0.08}s; --card:${gi}`}>
             <div class="benefit__head">
               <span class="benefit__icon">
                 <Icon name={g.icon} size={24} />
@@ -35,8 +35,8 @@ const benefitGroups = [
               <h3 class="benefit__title">{g.title}</h3>
             </div>
             <ul role="list" class="benefit__list">
-              {g.items.map((it) => (
-                <li>
+              {g.items.map((it, i) => (
+                <li style={`--i:${i}`}>
                   <span class="benefit__check">
                     <Icon name="check" size={16} />
                   </span>
@@ -222,13 +222,14 @@ const benefitGroups = [
 </BaseLayout>
 
 <style>
-  /* Benefits */
+  /* Benefits: one calm style for both cards */
   .benefits {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: clamp(16px, 3vw, 28px);
   }
   .benefit {
+    position: relative;
     display: grid;
     gap: 24px;
     align-content: start;
@@ -236,15 +237,37 @@ const benefitGroups = [
     border-radius: var(--radius-xl);
     background: var(--white);
     border: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    transition:
+      transform 0.3s var(--ease),
+      box-shadow 0.3s var(--ease),
+      border-color 0.3s;
   }
-  .benefit--alt {
-    background: var(--mint);
+  /* Thin teal line across the top (draws in when the card appears). */
+  .benefit::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    height: 3px;
+    background: var(--teal);
+    transform-origin: left;
+  }
+  :global([dir='rtl']) .benefit::before {
+    transform-origin: right;
+  }
+  .benefit:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow);
     border-color: var(--mint-strong);
   }
   .benefit__head {
     display: flex;
     align-items: center;
     gap: 14px;
+    padding-block-end: 20px;
+    border-block-end: 1px solid var(--line);
   }
   .benefit__icon {
     display: grid;
@@ -261,36 +284,99 @@ const benefitGroups = [
   }
   .benefit__list {
     display: grid;
-    gap: 14px;
+    gap: 16px;
   }
   .benefit__list li {
     display: flex;
+    align-items: flex-start;
     gap: 12px;
     font-size: 1.0625rem;
     font-weight: 600;
     line-height: 1.5;
+    color: var(--ink);
   }
   .benefit__check {
     display: grid;
     place-items: center;
-    width: 26px;
-    height: 26px;
+    width: 24px;
+    height: 24px;
+    margin-block-start: 1px;
     border-radius: 50%;
-    background: var(--teal);
-    color: var(--navy);
+    background: var(--mint);
+    color: var(--teal-ink);
     flex-shrink: 0;
+  }
+
+  /* Animation once the card is revealed (main.ts adds .is-visible). */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.reveal-ready) .benefit::before {
+      transform: scaleX(0);
+    }
+    :global(html.reveal-ready) .benefit.is-visible::before {
+      transform: scaleX(1);
+      transition: transform 0.9s var(--ease) calc(var(--card, 0) * 0.12s + 0.2s);
+    }
+    :global(html.reveal-ready) .benefit.is-visible .benefit__list li {
+      animation: benefit-item 0.55s var(--ease) both;
+      animation-delay: calc(var(--card, 0) * 0.12s + var(--i, 0) * 0.1s + 0.3s);
+    }
+    :global(html.reveal-ready) .benefit.is-visible .benefit__check {
+      animation: benefit-check 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      animation-delay: calc(var(--card, 0) * 0.12s + var(--i, 0) * 0.1s + 0.4s);
+    }
+  }
+  @keyframes benefit-item {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes benefit-check {
+    from {
+      transform: scale(0.4);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .benefit {
+      transition: none;
+    }
+    .benefit:hover {
+      transform: none;
+    }
   }
 
   /* Capabilities */
   .caps {
     display: grid;
-    gap: clamp(56px, 8vw, 104px);
   }
+  /* Each capability sits on its own full-width background stripe (white / mint / white).
+     The stripe is drawn by ::after across the whole viewport; the section clips it. */
   .cap {
+    position: relative;
+    isolation: isolate;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: clamp(32px, 6vw, 88px);
     align-items: center;
+    padding-block: clamp(40px, 6vw, 80px);
+  }
+  .cap::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    inset-inline: calc(50% - 50vw);
+    background: var(--white);
+  }
+  .cap:nth-child(even)::after {
+    background: var(--mint);
   }
   .cap--flip .cap__copy {
     order: 2;
@@ -313,17 +399,6 @@ const benefitGroups = [
     font-size: 1.0625rem;
   }
   .cap__visual {
-    position: relative;
-  }
-  .cap__visual::before {
-    content: '';
-    position: absolute;
-    inset: 10% -4% -6% 10%;
-    border-radius: var(--radius-xl);
-    background: var(--mint);
-    z-index: 0;
-  }
-  .cap__visual > :global(*) {
     position: relative;
   }
 
@@ -553,6 +628,9 @@ const benefitGroups = [
     }
     .cap--flip .cap__copy {
       order: 0;
+    }
+    .cap {
+      gap: 24px;
     }
   }
   @media (max-width: 720px) {
