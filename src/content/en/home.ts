@@ -31,10 +31,8 @@ export const home = {
         { label: 'Skills', value: 95 },
         { label: 'CV relevance', value: 90 },
         { label: 'Education', value: 100 },
-        { label: 'Job preferences', value: 80 },
-        { label: 'Experience', value: 60 },
       ],
-      reason: 'Strong React and JavaScript skills. Add testing to reach a full match.',
+      reason: 'Add testing to reach a full match.',
     },
   },
 

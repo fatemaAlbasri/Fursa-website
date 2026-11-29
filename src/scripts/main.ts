@@ -8,36 +8,67 @@
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Header ---------- */
+// Slides away when scrolling down and comes back when scrolling up.
+// It stays visible near the top, while the mobile menu is open, and while
+// a keyboard user is focused inside it.
 const header = document.querySelector<HTMLElement>('[data-header]');
-const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 8);
+let lastY = window.scrollY;
+const onScroll = () => {
+  if (!header) return;
+  const y = window.scrollY;
+  header.classList.toggle('is-scrolled', y > 8);
+  const delta = y - lastY;
+  if (Math.abs(delta) < 6) return; // ignore tiny jitters
+  const menuOpen = header.querySelector('[data-nav-toggle]')?.getAttribute('aria-expanded') === 'true';
+  const keepVisible = y < 120 || menuOpen || !!header.querySelector(':focus-visible');
+  header.classList.toggle('is-hidden', delta > 0 && !keepVisible);
+  lastY = y;
+};
 onScroll();
 window.addEventListener('scroll', onScroll, { passive: true });
+// Keyboard users tabbing into the header always see it.
+header?.addEventListener('focusin', () => {
+  if (header.querySelector(':focus-visible')) header.classList.remove('is-hidden');
+});
 
 /* ---------- Mobile navigation ---------- */
 const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
 const panel = document.querySelector<HTMLElement>('[data-mobile-nav]');
+const panelInner = document.querySelector<HTMLElement>('[data-mobile-nav-inner]');
 const toggleLabel = document.querySelector<HTMLElement>('[data-nav-toggle-label]');
 
 if (toggle && panel) {
   const focusables = () =>
     [toggle, ...panel.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')];
 
-  const setOpen = (open: boolean, restoreFocus = true) => {
+  let hideTimer: number | undefined;
+
+  // `fromKeyboard`: move focus to the first link (shows the focus ring); with a
+  // tap or click, focus the panel itself so no ring flashes on "Home".
+  const setOpen = (open: boolean, restoreFocus = true, fromKeyboard = false) => {
     toggle.setAttribute('aria-expanded', String(open));
-    panel.hidden = !open;
     document.body.style.overflow = open ? 'hidden' : '';
     if (toggleLabel) {
       toggleLabel.textContent = (open ? toggle.dataset.labelClose : toggle.dataset.labelOpen) ?? '';
     }
+    window.clearTimeout(hideTimer);
     if (open) {
-      panel.querySelector<HTMLElement>('a[href]')?.focus();
-    } else if (restoreFocus) {
-      toggle.focus();
+      panel.hidden = false;
+      // Next frame, so the fade/slide-in transition starts from the closed state.
+      requestAnimationFrame(() => requestAnimationFrame(() => panel.classList.add('is-open')));
+      if (fromKeyboard) panel.querySelector<HTMLElement>('a[href]')?.focus();
+      else panelInner?.focus({ preventScroll: true });
+    } else {
+      panel.classList.remove('is-open');
+      // Let the fade-out finish before hiding (instant with reduced motion).
+      hideTimer = window.setTimeout(() => (panel.hidden = true), reduceMotion ? 0 : 250);
+      if (restoreFocus) toggle.focus();
     }
   };
   const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
 
-  toggle.addEventListener('click', () => setOpen(!isOpen()));
+  // `detail === 0` means the button was activated with the keyboard.
+  toggle.addEventListener('click', (e) => setOpen(!isOpen(), true, e.detail === 0));
 
   document.addEventListener('keydown', (e) => {
     if (!isOpen()) return;

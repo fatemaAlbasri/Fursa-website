@@ -5,7 +5,9 @@ import Button from '../components/Button.astro';
 import Section from '../components/Section.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import Icon, { type IconName } from '../components/Icon.astro';
+import VideoEmbed from '../components/VideoEmbed.astro';
 import { getContent } from '../content';
+import { site } from '../config/site';
 
 const { home, common } = getContent();
 const card = home.hero.card;
@@ -26,14 +28,9 @@ const sides = [home.sides.seekers, home.sides.employers];
           {home.hero.title} <span class="hero__accent">{home.hero.titleAccent}</span>
         </h1>
         <p class="lead hero__intro" data-reveal style="--reveal-delay:.12s">{home.hero.intro}</p>
-        <div class="hero__ctas" data-reveal style="--reveal-delay:.18s">
-          <Button href="/solutions/" size="lg">{common.cta.explore}</Button>
-          <Button href="/demo/" variant="outline-light" size="lg">{common.cta.watchDemo}</Button>
-        </div>
       </div>
 
       <div class="hero__visual" data-reveal style="--reveal-delay:.2s">
-        <span class="hero__arc" aria-hidden="true"></span>
         <figure class="mc">
           <figcaption class="sr-only">{card.label}</figcaption>
           <div class="mc__head">
@@ -68,7 +65,7 @@ const sides = [home.sides.seekers, home.sides.employers];
                   <span class="mc__track" aria-hidden="true">
                     <span class="mc__fill" style={`width:${b.value}%`} />
                   </span>
-                  <span class="mc__bar-value">{b.value}%</span>
+                  <span class="sr-only">{b.value}%</span>
                 </li>
               ))
             }
@@ -107,7 +104,6 @@ const sides = [home.sides.seekers, home.sides.employers];
         <p>
           {home.why.closing} <span class="why__accent">{home.why.closingAccent}</span>
         </p>
-        <span class="why__arrow" aria-hidden="true"><Icon name="arrow" size={20} /></span>
       </div>
     </div>
   </section>
@@ -144,6 +140,7 @@ const sides = [home.sides.seekers, home.sides.employers];
           <h2 id="sides-title" class="how__title">{home.sides.title}</h2>
         </div>
         <div class="how__tabs" role="tablist" aria-label={home.sides.switchLabel}>
+          <span class="how__indicator" aria-hidden="true"></span>
           {
             sides.map((side, i) => (
               <button
@@ -173,7 +170,7 @@ const sides = [home.sides.seekers, home.sides.employers];
             <h3 class="how__panel-title">{side.tab}</h3>
             <ol role="list" class="how__steps">
               {side.steps.map((step, si) => (
-                <li class="how__step">
+                <li class="how__step" style={`--i:${si}`}>
                   <span class="how__num" aria-hidden="true">
                     {si + 1}
                   </span>
@@ -203,12 +200,7 @@ const sides = [home.sides.seekers, home.sides.employers];
           <Button href="/demo/" variant="navy" icon="arrow" size="lg">{common.cta.watchDemo}</Button>
         </div>
       </div>
-      <a href="/demo/" class="video on-navy" data-reveal style="--reveal-delay:.1s">
-        <KeyBackdrop size="page" bigKey={false} />
-        <span class="video__play" aria-hidden="true"><Icon name="play" size={30} /></span>
-        <span class="video__label">{home.demoTeaser.videoLabel}</span>
-        <span class="sr-only">, {common.cta.watchDemo}</span>
-      </a>
+      <VideoEmbed url={site.demoVideoEmbedUrl} title={home.demoTeaser.videoLabel} />
     </div>
   </Section>
 
@@ -229,14 +221,37 @@ const sides = [home.sides.seekers, home.sides.employers];
 
 <script>
   // "One platform, two sides": accessible tabs (click + arrow keys).
+  const how = document.querySelector<HTMLElement>('.how');
+  const tabList = document.querySelector<HTMLElement>('.how__tabs');
+  const indicator = document.querySelector<HTMLElement>('.how__indicator');
   const tabs = [...document.querySelectorAll<HTMLButtonElement>('.how__tab')];
+
+  // Move the sliding teal pill under the selected tab.
+  const placeIndicator = () => {
+    const current = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
+    if (!current || !indicator) return;
+    indicator.style.width = `${current.offsetWidth}px`;
+    indicator.style.transform = `translateX(${current.offsetLeft}px)`;
+  };
+  if (tabList && indicator) {
+    placeIndicator();
+    tabList.classList.add('is-ready');
+    // Keep it aligned when fonts load or the layout changes.
+    const ro = new ResizeObserver(placeIndicator);
+    tabs.forEach((t) => ro.observe(t));
+  }
+
   const select = (tab: HTMLButtonElement) => {
+    if (tab.getAttribute('aria-selected') === 'true') return;
     tabs.forEach((t) => {
       const on = t === tab;
       t.setAttribute('aria-selected', String(on));
       t.tabIndex = on ? 0 : -1;
       document.getElementById(t.getAttribute('aria-controls') ?? '')?.classList.toggle('is-active', on);
     });
+    placeIndicator();
+    // From now on, newly shown steps animate in.
+    how?.classList.add('has-switched');
   };
   tabs.forEach((tab, i) => {
     tab.addEventListener('click', () => select(tab));
@@ -255,12 +270,20 @@ const sides = [home.sides.seekers, home.sides.employers];
 <style>
   /* ---------- Hero ---------- */
   .hero {
+    /* How far the stats row overlaps the bottom of the hero (max 40px). */
+    --overlap: 40px;
     position: relative;
-    background:
-      radial-gradient(1200px 600px at 85% 10%, rgba(0, 168, 150, 0.14), transparent 60%),
-      var(--navy);
-    padding-block: clamp(32px, 4vw, 56px) clamp(120px, 12vw, 168px);
+    background: var(--navy);
+    padding-block: clamp(32px, 4vw, 56px) calc(var(--overlap) + clamp(48px, 6vw, 80px));
     overflow: clip;
+  }
+  /* The only hero decoration is the faint key; fade it out before the stats row. */
+  .hero :global(.kb) {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 160px), transparent calc(100% - var(--overlap)));
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 160px), transparent calc(100% - var(--overlap)));
+  }
+  .hero :global(.kb__pattern) {
+    display: none;
   }
   .hero__grid {
     position: relative;
@@ -292,23 +315,16 @@ const sides = [home.sides.seekers, home.sides.employers];
   }
   .hero__title {
     margin-block-start: 22px;
-    font-size: var(--fs-display);
-    line-height: 1.08;
-    letter-spacing: -0.025em;
+    font-size: clamp(36px, 4.2vw, 56px);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
   }
   .hero__accent {
     color: var(--teal);
   }
   .hero__intro {
     margin-block-start: 22px;
-    max-width: 58ch;
-  }
-  .hero__ctas {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 14px;
-    margin-block-start: 36px;
+    max-width: 540px;
   }
   .hero__visual {
     position: relative;
@@ -316,22 +332,13 @@ const sides = [home.sides.seekers, home.sides.employers];
     justify-self: end;
     width: 100%;
   }
-  .hero__arc {
-    position: absolute;
-    inset-block-end: -40px;
-    inset-inline-start: -40px;
-    width: 180px;
-    aspect-ratio: 1;
-    border-end-start-radius: 100%;
-    background: var(--teal);
-  }
 
   /* Match card */
   .mc {
     position: relative;
     display: grid;
-    gap: 18px;
-    padding: clamp(20px, 2.4vw, 28px);
+    gap: 16px;
+    padding: 28px;
     border-radius: var(--radius-lg);
     background: var(--white);
     color: var(--ink);
@@ -431,7 +438,7 @@ const sides = [home.sides.seekers, home.sides.employers];
   }
   .mc__bar {
     display: grid;
-    grid-template-columns: 7.5em minmax(0, 1fr) 3em;
+    grid-template-columns: 7.5em minmax(0, 1fr);
     align-items: center;
     gap: 10px;
     font-size: var(--fs-xs);
@@ -450,11 +457,6 @@ const sides = [home.sides.seekers, home.sides.employers];
     height: 100%;
     border-radius: inherit;
     background: var(--teal);
-  }
-  .mc__bar-value {
-    text-align: end;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
   }
   .mc__reason {
     display: flex;
@@ -477,7 +479,7 @@ const sides = [home.sides.seekers, home.sides.employers];
   .why {
     position: relative;
     z-index: 2;
-    margin-block-start: calc(clamp(64px, 7vw, 96px) * -1);
+    margin-block-start: -40px; /* same as the hero's --overlap */
   }
   .why__grid {
     display: grid;
@@ -518,8 +520,9 @@ const sides = [home.sides.seekers, home.sides.employers];
     color: var(--ink-muted);
   }
   .why__closing {
-    justify-content: space-between;
     background: var(--navy);
+    /* Visible edge where the card overlaps the navy hero. */
+    border: 1px solid var(--line-on-navy);
     box-shadow: var(--shadow);
     font-size: clamp(1.25rem, 1.05rem + 0.7vw, 1.5rem);
     font-weight: 800;
@@ -527,16 +530,6 @@ const sides = [home.sides.seekers, home.sides.employers];
   }
   .why__accent {
     color: var(--teal);
-  }
-  .why__arrow {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    background: var(--teal);
-    color: var(--navy);
-    flex-shrink: 0;
   }
 
   /* ---------- Features ---------- */
@@ -619,6 +612,7 @@ const sides = [home.sides.seekers, home.sides.employers];
     font-size: var(--fs-h2);
   }
   .how__tabs {
+    position: relative;
     display: inline-flex;
     gap: 4px;
     padding: 5px;
@@ -627,6 +621,8 @@ const sides = [home.sides.seekers, home.sides.employers];
     border: 1px solid var(--line-on-navy);
   }
   .how__tab {
+    position: relative;
+    z-index: 1;
     min-height: 42px;
     padding: 8px 18px;
     border: 0;
@@ -647,6 +643,51 @@ const sides = [home.sides.seekers, home.sides.employers];
   .how__tab[aria-selected='true'] {
     background: var(--teal);
     color: var(--navy);
+  }
+  /* Sliding pill: once JS has placed it, it replaces the selected tab's own background. */
+  .how__indicator {
+    position: absolute;
+    inset-block: 5px;
+    left: 0;
+    width: 0;
+    border-radius: var(--radius-pill);
+    background: var(--teal);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .how__tabs.is-ready .how__indicator {
+    opacity: 1;
+  }
+  .how__tabs.is-ready .how__tab[aria-selected='true'] {
+    background: transparent;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .how__tabs.is-ready .how__indicator {
+      transition:
+        transform 0.45s var(--ease),
+        width 0.45s var(--ease);
+    }
+    /* After a switch, the new steps fade up one after another. */
+    .how.has-switched .how__panel.is-active .how__step,
+    .how.has-switched .how__panel.is-active .how__link {
+      animation: how-in 0.5s var(--ease) both;
+    }
+    .how.has-switched .how__panel.is-active .how__step {
+      animation-delay: calc(var(--i, 0) * 80ms + 60ms);
+    }
+    .how.has-switched .how__panel.is-active .how__link {
+      animation-delay: 320ms;
+    }
+  }
+  @keyframes how-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
   /* Without JS both panels show with their own heading, and the switch is hidden. */
   :global(html:not(.js)) .how__tabs {
@@ -741,43 +782,6 @@ const sides = [home.sides.seekers, home.sides.employers];
   .teaser__cta {
     margin-block-start: 10px;
   }
-  .video {
-    position: relative;
-    display: grid;
-    place-items: center;
-    aspect-ratio: 16 / 9;
-    border-radius: var(--radius-xl);
-    background:
-      radial-gradient(500px 300px at 20% 100%, rgba(0, 168, 150, 0.22), transparent 60%),
-      var(--navy);
-    box-shadow: var(--shadow);
-    overflow: hidden;
-    text-decoration: none;
-  }
-  .video__play {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 76px;
-    height: 76px;
-    border-radius: 50%;
-    background: var(--teal);
-    color: var(--navy);
-    box-shadow: 0 0 0 12px rgba(0, 168, 150, 0.18);
-    transition: transform 0.25s var(--ease);
-  }
-  .video:hover .video__play {
-    transform: scale(1.06);
-  }
-  .video__label {
-    position: absolute;
-    inset-inline-start: 22px;
-    inset-block-end: 18px;
-    font-size: var(--fs-small);
-    font-weight: 700;
-    color: var(--on-navy-muted);
-  }
-
   /* ---------- Closing ---------- */
   .closing {
     display: flex;
@@ -803,8 +807,7 @@ const sides = [home.sides.seekers, home.sides.employers];
   @media (prefers-reduced-motion: reduce) {
     .fc,
     .how__tab,
-    .how__link :global(.icon),
-    .video__play {
+    .how__link :global(.icon) {
       transition: none;
     }
   }
@@ -868,7 +871,6 @@ const sides = [home.sides.seekers, home.sides.employers];
     }
   }
   @media (max-width: 560px) {
-    .hero__ctas :global(.btn),
     .closing__ctas :global(.btn),
     .teaser__cta,
     .teaser__cta :global(.btn) {
@@ -877,13 +879,11 @@ const sides = [home.sides.seekers, home.sides.employers];
     .closing__ctas {
       width: 100%;
     }
-    .hero__arc {
-      width: 120px;
-      inset-block-end: -24px;
-      inset-inline-start: -12px;
+    .mc {
+      padding: 22px;
     }
     .mc__bar {
-      grid-template-columns: 6.5em minmax(0, 1fr) 2.75em;
+      grid-template-columns: 6.5em minmax(0, 1fr);
     }
   }
 </style>
