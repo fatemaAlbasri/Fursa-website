@@ -14,14 +14,15 @@ export const demo = {
   steps: {
     title: 'Video steps',
     items: [
-      { title: 'Upload your CV', text: 'A job seeker uploads a CV, and Fursa analyses it instantly.' },
-      {
-        title: 'Review your profile and feedback',
-        text: 'The platform presents extracted skills and practical suggestions for improvement.',
-      },
-      { title: 'Discover matched jobs', text: 'Relevant opportunities appear, each with a match explanation.' },
-      { title: 'Post a job', text: 'An employer publishes a vacancy through a simple form.' },
-      { title: 'Review ranked candidates', text: 'Applicants are ranked with clear reasons for every position.' },
+      { title: 'Create an account in under a minute', text: 'Noor, a fresh Computer Science graduate, picks her skills and preferences and uploads her CV.' },
+      { title: 'Her personal dashboard', text: 'Her top 10 jobs and internships, each with a match score and a reason.' },
+      { title: 'Her skills, read straight from her CV', text: 'Fursa extracts her skills, education and experience automatically.' },
+      { title: 'AI CV Optimizer', text: 'Clear before-and-after suggestions, with the points each one adds. Nothing is ever invented.' },
+      { title: 'Advanced AI report', text: 'Every section rewritten and compared with strong CVs in her field.' },
+      { title: 'See exactly which requirements you meet', text: 'She knows where she stands before she applies with her CV.' },
+      { title: 'Employers post a job in minutes', text: 'They mark the must-have skills, and Fursa starts matching qualified applicants straight away.' },
+      { title: 'Every applicant ranked by AI, with a reason', text: 'Shortlist or reject in one click, while the final decision stays with the employer.' },
+      { title: 'Admins keep the platform running', text: 'Users, companies, jobs and revenue in one place.' },
     ],
   },
 };
