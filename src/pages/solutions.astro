@@ -2,14 +2,11 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import Section from '../components/Section.astro';
-import FeatureCard from '../components/FeatureCard.astro';
-import Icon, { type IconName } from '../components/Icon.astro';
 import { getContent } from '../content';
 
 const { solutions } = getContent();
 
 type Item = {
-  icon: string;
   title: string;
   text: string;
   highlight?: string;
@@ -25,42 +22,59 @@ const parts = (item: Item) => {
 };
 
 const groups = [
-  {
-    ...solutions.seekers,
-    icon: 'user' as IconName,
-    tone: 'light' as const,
-  },
-  {
-    ...solutions.employers,
-    icon: 'briefcase' as IconName,
-    tone: 'mint' as const,
-  },
+  { ...solutions.seekers, tone: 'seekers' as const },
+  { ...solutions.employers, tone: 'employers' as const },
 ];
 ---
 
 <BaseLayout title={solutions.meta.title} description={solutions.meta.description}>
   <PageHero eyebrow={solutions.hero.eyebrow} title={solutions.hero.title} lead={solutions.hero.lead} />
 
-  {
-    groups.map((g, gi) => (
-      <Section tone={g.tone} id={g.id} labelledby={`${g.id}-title`} arc={gi === 0 ? 'end' : 'start'}>
-        <div class="group">
-          <header class="group__head" data-reveal>
-            <span class="group__icon">
-              <Icon name={g.icon} size={28} />
-            </span>
-            <h2 id={`${g.id}-title`} class="group__title">
-              {g.title}
-            </h2>
-          </header>
-          <div class="group__items">
+  <Section tone="light">
+    <!-- Audience switch -->
+    <div class="switch-wrap">
+      <div class="switch" role="tablist" aria-label={solutions.switchLabel}>
+        {
+          groups.map((g, i) => (
+            <button
+              type="button"
+              role="tab"
+              id={`tab-${g.id}`}
+              class="switch__tab"
+              aria-selected={i === 0 ? 'true' : 'false'}
+              aria-controls={g.id}
+              tabindex={i === 0 ? 0 : -1}
+            >
+              {g.tab}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <!-- Panels (ids match the /solutions/#job-seekers and #employers links) -->
+    {
+      groups.map((g, gi) => (
+        <div
+          id={g.id}
+          class:list={['panel', { 'is-active': gi === 0 }]}
+          role="tabpanel"
+          aria-labelledby={`tab-${g.id}`}
+          tabindex="0"
+        >
+          <h2 class="panel__title">{g.title}</h2>
+          <ol role="list" class="cards">
             {(g.items as readonly Item[]).map((item, i) => {
               const p = parts(item);
               return (
-                <FeatureCard icon={item.icon as IconName} title={item.title} index={i}>
-                  <p class="item__text">
+                <li class:list={['card', `card--${g.tone}`]}>
+                  <span class="card__num" aria-hidden="true">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <h3 class="card__title">{item.title}</h3>
+                  <p class="card__text">
                     {p.before}
-                    {p.phrase && item.highlight && <strong class="item__hl">{p.phrase}</strong>}
+                    {p.phrase && item.highlight && <strong>{p.phrase}</strong>}
                     {p.phrase && item.link && (
                       <a class="text-link" href={item.link.href}>
                         {p.phrase}
@@ -68,61 +82,302 @@ const groups = [
                     )}
                     {p.after}
                   </p>
-                </FeatureCard>
+                </li>
               );
             })}
-          </div>
+          </ol>
         </div>
-      </Section>
-    ))
-  }
+      ))
+    }
+
+    <!-- Application tracking -->
+    <section class="track on-navy" aria-labelledby="track-title" data-reveal>
+      <p class="track__eyebrow">{solutions.tracking.eyebrow}</p>
+      <h2 id="track-title" class="track__title">{solutions.tracking.title}</h2>
+      <ol role="list" class="stages">
+        {
+          solutions.tracking.stages.map((s, i) => (
+            <li class:list={['stage', `stage--${s.tone}`]} style={`--i:${i}`}>
+              <span class="stage__dot" aria-hidden="true" />
+              <h3 class="stage__name">{s.name}</h3>
+              <p class="stage__text">{s.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+  </Section>
 </BaseLayout>
 
+<script>
+  // Audience switch: accessible tabs (click + arrow keys). Opens the tab named in the
+  // URL hash (e.g. /solutions/#employers) so links from other pages still work.
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('.switch__tab')];
+  const select = (tab: HTMLButtonElement) => {
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls') ?? '')?.classList.toggle('is-active', on);
+    });
+  };
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(tab));
+    tab.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      const rtl = document.documentElement.dir === 'rtl';
+      const step = (e.key === 'ArrowRight') !== rtl ? 1 : -1;
+      const next = tabs[(i + step + tabs.length) % tabs.length];
+      select(next);
+      next.focus();
+    });
+  });
+  const fromHash = () => {
+    const tab = tabs.find((t) => `#${t.getAttribute('aria-controls')}` === location.hash);
+    if (tab) select(tab);
+  };
+  fromHash();
+  window.addEventListener('hashchange', fromHash);
+</script>
+
 <style>
-  .group {
-    display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr);
-    gap: clamp(32px, 5vw, 72px);
-    align-items: start;
+  /* ---------- Audience switch ---------- */
+  .switch-wrap {
+    display: flex;
+    justify-content: center;
+    margin-block-end: clamp(28px, 4vw, 44px);
   }
-  .group__head {
-    position: sticky;
-    top: calc(var(--header-h) + 32px);
-    display: grid;
-    gap: 18px;
-    justify-items: start;
+  .switch {
+    display: inline-flex;
+    gap: 4px;
+    padding: 6px;
+    border-radius: var(--radius-pill);
+    background: var(--white);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
   }
-  .group__icon {
+  .switch__tab {
+    white-space: nowrap;
+    padding: 12px 24px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    font: inherit;
+    font-weight: 800;
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition:
+      background-color 0.25s,
+      color 0.25s;
+  }
+  .switch__tab:hover {
+    color: var(--navy);
+  }
+  .switch__tab[aria-selected='true'] {
+    background: var(--navy);
+    color: var(--white);
+  }
+  /* Without JS: no switch, both panels shown one after the other. */
+  :global(html:not(.js)) .switch-wrap {
+    display: none;
+  }
+  :global(html.js) .panel:not(.is-active) {
+    display: none;
+  }
+  .panel + .panel {
+    margin-block-start: clamp(32px, 5vw, 48px);
+  }
+  .panel:focus-visible {
+    border-radius: var(--radius-lg);
+  }
+  /* The tab already names the panel; the heading is for no-JS and screen readers. */
+  :global(html.js) .panel__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+  .panel__title {
+    margin-block-end: 20px;
+    font-size: var(--fs-h3);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .panel.is-active {
+      animation: panel-in 0.4s var(--ease) both;
+    }
+  }
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* ---------- Cards ---------- */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 28px;
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    border: 1px solid var(--line);
+    transition:
+      transform 0.3s var(--ease),
+      box-shadow 0.3s var(--ease);
+  }
+  .card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow);
+  }
+  .card__num {
     display: grid;
     place-items: center;
-    width: 64px;
-    height: 64px;
-    border-radius: 18px;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    font-weight: 800;
+  }
+  .card--seekers .card__num {
+    background: var(--mint);
+    color: var(--teal-ink);
+  }
+  .card--employers .card__num {
     background: var(--navy);
     color: var(--teal);
   }
-  .group__title {
-    font-size: var(--fs-h2);
+  .card__title {
+    font-size: var(--fs-h3);
+    font-weight: 800;
   }
-  .group__items {
-    display: grid;
-    gap: clamp(16px, 2vw, 20px);
-  }
-  .item__text {
+  .card__text {
     color: var(--ink-muted);
+    line-height: 1.65;
   }
-  .item__hl {
+  .card__text strong {
     color: var(--navy);
-    background: linear-gradient(transparent 60%, color-mix(in srgb, var(--teal) 35%, transparent) 60%);
-    padding-inline: 2px;
   }
 
+  /* ---------- Application tracking ---------- */
+  .track {
+    margin-block-start: clamp(48px, 6vw, 72px);
+    padding: clamp(28px, 5vw, 56px);
+    border-radius: var(--radius-xl);
+    background: var(--navy);
+    color: var(--white);
+  }
+  .track__eyebrow {
+    color: var(--teal);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+  }
+  .track__title {
+    margin-block: 10px clamp(24px, 3vw, 32px);
+    font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+    font-weight: 800;
+  }
+  .stages {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .stage {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 20px;
+    border-radius: 18px;
+    background: var(--navy-800);
+    border: 1px solid var(--line-on-navy);
+  }
+  .stage__dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--teal);
+  }
+  .stage--muted .stage__dot {
+    background: var(--on-navy-muted); /* #B9C7D7 */
+  }
+  .stage--rejected .stage__dot {
+    background: #f04438;
+  }
+  .stage--accepted {
+    border-color: var(--teal);
+  }
+  .stage__name {
+    font-size: 18px;
+    font-weight: 800;
+  }
+  .stage__text {
+    color: var(--on-navy-muted);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  /* Pop in one after another once the block is revealed (main.ts adds .is-visible). */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.reveal-ready) .track.is-visible .stage {
+      animation: stage-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      animation-delay: calc(var(--i) * 0.15s + 0.15s);
+    }
+  }
+  @keyframes stage-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .switch__tab,
+    .card {
+      transition: none;
+    }
+    .card:hover {
+      transform: none;
+    }
+  }
+
+  /* ---------- Responsive ---------- */
   @media (max-width: 860px) {
-    .group {
+    .cards {
       grid-template-columns: 1fr;
     }
-    .group__head {
-      position: static;
+    .stages {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 560px) {
+    .switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+    }
+    .switch__tab {
+      padding: 12px 8px;
+      font-size: 15px;
+    }
+  }
+  @media (max-width: 480px) {
+    .stages {
+      grid-template-columns: 1fr;
     }
   }
 </style>
