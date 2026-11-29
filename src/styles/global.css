@@ -169,18 +169,32 @@ p {
   color: var(--teal);
 }
 
-/* ---------- Scroll reveal (only when JS is available) ---------- */
+/* Scroll reveal: hiding starts only once main.ts adds .reveal-ready,
+   after it has already marked everything on screen as visible. */
 @media (prefers-reduced-motion: no-preference) {
-  .js [data-reveal] {
-    opacity: 0;
-    transform: translateY(18px);
+  .reveal-ready [data-reveal] {
     transition:
       opacity var(--dur) var(--ease),
       transform var(--dur) var(--ease);
     transition-delay: var(--reveal-delay, 0s);
   }
-  .js [data-reveal].is-visible {
-    opacity: 1;
-    transform: none;
+  .reveal-ready [data-reveal]:not(.is-visible) {
+    opacity: 0;
+    transform: translateY(18px);
   }
+}
+
+/* Smooth cross-fade between pages (cross-document view transitions).
+   Unsupported browsers just load normally. The header stays still. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.25s;
+}
+[data-header] {
+  view-transition-name: site-header;
 }

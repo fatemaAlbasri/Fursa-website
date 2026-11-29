@@ -4,18 +4,14 @@ import KeyBackdrop from '../components/KeyBackdrop.astro';
 import Button from '../components/Button.astro';
 import Section from '../components/Section.astro';
 import SectionHeading from '../components/SectionHeading.astro';
-import StatBlock from '../components/StatBlock.astro';
-import FeatureCard from '../components/FeatureCard.astro';
-import ScoreBreakdown from '../components/ScoreBreakdown.astro';
 import Icon, { type IconName } from '../components/Icon.astro';
-import UniversityAffiliation from '../components/UniversityAffiliation.astro';
+import VideoEmbed from '../components/VideoEmbed.astro';
 import { getContent } from '../content';
+import { site } from '../config/site';
 
 const { home, common } = getContent();
-const sides = [
-  { ...home.sides.seekers, icon: 'user' as IconName, tone: 'mint' },
-  { ...home.sides.employers, icon: 'briefcase' as IconName, tone: 'white' },
-];
+const card = home.hero.card;
+const sides = [home.sides.seekers, home.sides.employers];
 ---
 
 <BaseLayout title={home.meta.title} description={home.meta.description}>
@@ -24,126 +20,278 @@ const sides = [
     <KeyBackdrop size="hero" />
     <div class="container hero__grid">
       <div class="hero__copy">
-        <div data-reveal>
-          <UniversityAffiliation class="hero__uni" eager />
-        </div>
         <p class="hero__eyebrow" data-reveal style="--reveal-delay:.03s">
           <span class="hero__dot" aria-hidden="true"></span>
           {home.hero.eyebrow}
         </p>
         <h1 id="hero-title" class="hero__title" data-reveal style="--reveal-delay:.06s">
-          {home.hero.title}
+          {home.hero.title} <span class="hero__accent">{home.hero.titleAccent}</span>
         </h1>
         <p class="lead hero__intro" data-reveal style="--reveal-delay:.12s">{home.hero.intro}</p>
-        <div class="hero__ctas" data-reveal style="--reveal-delay:.18s">
-          <Button href="/solutions/" size="lg">{common.cta.explore}</Button>
-          <Button href="/demo/" variant="outline-light" size="lg">{common.cta.watchDemo}</Button>
-        </div>
       </div>
+
       <div class="hero__visual" data-reveal style="--reveal-delay:.2s">
-        <span class="hero__arc" aria-hidden="true"></span>
-        <ScoreBreakdown variant="floating" />
+        <figure class="mc">
+          <figcaption class="sr-only">{card.label}</figcaption>
+          <div class="mc__head">
+            <span class="mc__avatar" aria-hidden="true">{card.initial}</span>
+            <div class="mc__job">
+              <p class="mc__role">{card.role}</p>
+              <p class="mc__company">{card.company}</p>
+            </div>
+            <div class="mc__ring" style={`--p:${card.score}`}>
+              <span class="mc__score">{card.score}%</span>
+              <span class="mc__score-label">{card.scoreLabel}</span>
+            </div>
+          </div>
+
+          <ul role="list" class="mc__skills">
+            {
+              card.skills.map((s) => (
+                <li class:list={['mc__skill', { 'mc__skill--missing': !s.has }]}>
+                  <Icon name={s.has ? 'check' : 'close'} size={14} />
+                  {s.name}
+                  {!s.has && <span class="mc__missing">{card.missingLabel}</span>}
+                </li>
+              ))
+            }
+          </ul>
+
+          <ul role="list" class="mc__bars">
+            {
+              card.breakdown.map((b) => (
+                <li class="mc__bar">
+                  <span class="mc__bar-label">{b.label}</span>
+                  <span class="mc__track" aria-hidden="true">
+                    <span class="mc__fill" style={`width:${b.value}%`} />
+                  </span>
+                  <span class="sr-only">{b.value}%</span>
+                </li>
+              ))
+            }
+          </ul>
+
+          <p class="mc__reason">
+            <Icon name="check" size={16} />
+            {card.reason}
+          </p>
+        </figure>
       </div>
     </div>
   </section>
 
-  <!-- Why Fursa -->
-  <Section tone="light" arc="end" labelledby="why-title">
-    <div class="why">
-      <SectionHeading id="why-title" title={home.why.title} />
-      <div class="why__stats">
-        {home.why.stats.map((s, i) => <StatBlock {...s} delay={i * 0.1} />)}
-      </div>
-      <p class="why__closing" data-reveal>
-        <span class="why__key" aria-hidden="true"><Icon name="arrow" size={22} /></span>
-        {home.why.closing}
-      </p>
-    </div>
-  </Section>
-
-  <!-- Key features -->
-  <Section tone="white" labelledby="features-title">
-    <SectionHeading id="features-title" title={home.features.title} align="center" />
-    <div class="features">
+  <!-- Why Fursa: stats overlapping the hero -->
+  <section class="why" aria-label={`${home.why.closing} ${home.why.closingAccent}`}>
+    <div class="container why__grid">
       {
-        home.features.items.map((item, i) => (
-          <FeatureCard icon={item.icon as IconName} title={item.title} text={item.text} index={i} />
+        home.why.stats.map((s, i) => (
+          <div class="why__stat" data-reveal style={`--reveal-delay:${i * 0.08}s`}>
+            <p class="why__value" aria-hidden="true">
+              <span data-countup={s.value}>{s.value}</span>
+              <span class="why__suffix">{s.suffix}</span>
+            </p>
+            <p class="why__text">
+              <span class="sr-only">
+                {s.value}
+                {s.suffix}{' '}
+              </span>
+              {s.text}
+            </p>
+          </div>
         ))
       }
+      <div class="why__closing on-navy" data-reveal style="--reveal-delay:.16s">
+        <p>
+          {home.why.closing} <span class="why__accent">{home.why.closingAccent}</span>
+        </p>
+      </div>
     </div>
+  </section>
+
+  <!-- Key features -->
+  <Section tone="light" labelledby="features-title">
+    <SectionHeading id="features-title" eyebrow={home.features.eyebrow} title={home.features.title} />
+    <ul role="list" class="features">
+      {
+        home.features.items.map((item, i) => (
+          <li class="fc" data-reveal style={`--reveal-delay:${i * 0.06}s`}>
+            <div class="fc__top">
+              <span class="fc__icon">
+                <Icon name={item.icon as IconName} size={22} />
+              </span>
+              <span class="fc__num" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+            </div>
+            <h3 class="fc__title">{item.title}</h3>
+            <p class="fc__text">{item.text}</p>
+          </li>
+        ))
+      }
+    </ul>
   </Section>
 
-  <!-- Both sides -->
-  <Section tone="light" arc="start" labelledby="sides-title">
-    <SectionHeading id="sides-title" title={home.sides.title} />
-    <div class="sides">
+  <!-- How it works: two sides -->
+  <Section tone="light" labelledby="sides-title" class="sides-section">
+    <div class="how on-navy" data-reveal>
+      <div class="how__head">
+        <div>
+          <p class="eyebrow">{home.sides.eyebrow}</p>
+          <h2 id="sides-title" class="how__title">{home.sides.title}</h2>
+        </div>
+        <div class="how__tabs" role="tablist" aria-label={home.sides.switchLabel}>
+          <span class="how__indicator" aria-hidden="true"></span>
+          {
+            sides.map((side, i) => (
+              <button
+                type="button"
+                role="tab"
+                id={`tab-${side.id}`}
+                class="how__tab"
+                aria-selected={i === 0 ? 'true' : 'false'}
+                aria-controls={`panel-${side.id}`}
+                tabindex={i === 0 ? 0 : -1}
+              >
+                {side.tab}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
       {
         sides.map((side, i) => (
-          <article class:list={['side', `side--${side.tone}`]} data-reveal style={`--reveal-delay:${i * 0.08}s`}>
-            <span class="side__icon">
-              <Icon name={side.icon} size={26} />
-            </span>
-            <h3 class="side__title">{side.title}</h3>
-            <ul role="list" class="side__list">
-              {side.items.map((it) => (
-                <li>
-                  <Icon name="check" size={18} />
-                  {it}
+          <div
+            class:list={['how__panel', { 'is-active': i === 0 }]}
+            id={`panel-${side.id}`}
+            role="tabpanel"
+            aria-labelledby={`tab-${side.id}`}
+          >
+            <h3 class="how__panel-title">{side.tab}</h3>
+            <ol role="list" class="how__steps">
+              {side.steps.map((step, si) => (
+                <li class="how__step" style={`--i:${si}`}>
+                  <span class="how__num" aria-hidden="true">
+                    {si + 1}
+                  </span>
+                  <h4 class="how__step-title">{step.title}</h4>
+                  <p class="how__step-text">{step.text}</p>
                 </li>
               ))}
-            </ul>
-            <a href={side.link.href} class="side__link">
+            </ol>
+            <a href={side.link.href} class="how__link">
               {side.link.label}
-              <Icon name="arrow" size={18} />
+              <Icon name="arrow" size={18} class="icon-directional" />
             </a>
-          </article>
+          </div>
         ))
       }
     </div>
   </Section>
 
   <!-- Demo teaser -->
-  <Section tone="navy" arc="end" labelledby="demo-title" tight>
+  <Section tone="white" labelledby="demo-title">
     <div class="teaser">
       <div class="teaser__copy" data-reveal>
+        <p class="eyebrow">{home.demoTeaser.eyebrow}</p>
         <h2 id="demo-title" class="teaser__title">{home.demoTeaser.title}</h2>
         <p class="lead">{home.demoTeaser.text}</p>
+        <div class="teaser__cta">
+          <Button href="/demo/" variant="navy" icon="arrow" size="lg">{common.cta.watchDemo}</Button>
+        </div>
       </div>
-      <div data-reveal style="--reveal-delay:.1s">
-        <Button href="/demo/" icon="arrow" size="lg">{common.cta.watchDemo}</Button>
-      </div>
+      <VideoEmbed url={site.demoVideoEmbedUrl} title={home.demoTeaser.videoLabel} />
     </div>
   </Section>
 
   <!-- Closing CTA -->
-  <Section tone="mint" labelledby="closing-title">
+  <Section tone="mint" labelledby="closing-title" tight>
     <div class="closing" data-reveal>
-      <h2 id="closing-title" class="closing__title">{home.closing.title}</h2>
-      <p class="lead closing__text">{home.closing.text}</p>
+      <div class="closing__copy">
+        <h2 id="closing-title" class="closing__title">{home.closing.title}</h2>
+        <p class="lead">{home.closing.text}</p>
+      </div>
+      <div class="closing__ctas">
+        <Button href={home.closing.primary.href} variant="navy" size="lg">{home.closing.primary.label}</Button>
+        <Button href={home.closing.secondary.href} size="lg">{home.closing.secondary.label}</Button>
+      </div>
     </div>
   </Section>
 </BaseLayout>
 
+<script>
+  // "One platform, two sides": accessible tabs (click + arrow keys).
+  const how = document.querySelector<HTMLElement>('.how');
+  const tabList = document.querySelector<HTMLElement>('.how__tabs');
+  const indicator = document.querySelector<HTMLElement>('.how__indicator');
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('.how__tab')];
+
+  // Move the sliding teal pill under the selected tab.
+  const placeIndicator = () => {
+    const current = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
+    if (!current || !indicator) return;
+    indicator.style.width = `${current.offsetWidth}px`;
+    indicator.style.transform = `translateX(${current.offsetLeft}px)`;
+  };
+  if (tabList && indicator) {
+    placeIndicator();
+    tabList.classList.add('is-ready');
+    // Keep it aligned when fonts load or the layout changes.
+    const ro = new ResizeObserver(placeIndicator);
+    tabs.forEach((t) => ro.observe(t));
+  }
+
+  const select = (tab: HTMLButtonElement) => {
+    if (tab.getAttribute('aria-selected') === 'true') return;
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls') ?? '')?.classList.toggle('is-active', on);
+    });
+    placeIndicator();
+    // From now on, newly shown steps animate in.
+    how?.classList.add('has-switched');
+  };
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(tab));
+    tab.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      const rtl = document.documentElement.dir === 'rtl';
+      const step = (e.key === 'ArrowRight') !== rtl ? 1 : -1;
+      const next = tabs[(i + step + tabs.length) % tabs.length];
+      select(next);
+      next.focus();
+    });
+  });
+</script>
+
 <style>
   /* ---------- Hero ---------- */
   .hero {
+    /* How far the stats row overlaps the bottom of the hero (max 40px). */
+    --overlap: 40px;
     position: relative;
-    background:
-      radial-gradient(1200px 600px at 85% 10%, rgba(0, 168, 150, 0.14), transparent 60%),
-      var(--navy);
-    padding-block: clamp(32px, 4vw, 56px) clamp(80px, 10vw, 136px);
+    background: var(--navy);
+    padding-block: clamp(32px, 4vw, 56px) calc(var(--overlap) + clamp(48px, 6vw, 80px));
     overflow: clip;
+  }
+  /* The only hero decoration is the faint key; fade it out before the stats row. */
+  .hero :global(.kb) {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 160px), transparent calc(100% - var(--overlap)));
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 160px), transparent calc(100% - var(--overlap)));
+  }
+  .hero :global(.kb__pattern) {
+    display: none;
   }
   .hero__grid {
     position: relative;
     z-index: 1;
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
     gap: clamp(40px, 6vw, 88px);
     align-items: center;
-  }
-  .hero__copy :global(.hero__uni) {
-    margin-block-end: 28px;
   }
   .hero__eyebrow {
     display: inline-flex;
@@ -163,170 +311,505 @@ const sides = [
     border-radius: 50%;
     background: var(--teal);
     box-shadow: 0 0 0 4px rgba(0, 168, 150, 0.25);
+    flex-shrink: 0;
   }
   .hero__title {
     margin-block-start: 22px;
-    font-size: var(--fs-display);
-    line-height: 1.08;
-    letter-spacing: -0.025em;
+    font-size: clamp(36px, 4.2vw, 56px);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .hero__accent {
+    color: var(--teal);
   }
   .hero__intro {
     margin-block-start: 22px;
-    max-width: 58ch;
-  }
-  .hero__ctas {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 14px;
-    margin-block-start: 36px;
+    max-width: 540px;
   }
   .hero__visual {
     position: relative;
-    max-width: 460px;
+    max-width: 440px;
     justify-self: end;
     width: 100%;
   }
-  /* Teal quarter-arc tucked behind the card: only its curved edge shows */
-  .hero__arc {
-    position: absolute;
-    inset-block-end: -40px;
-    inset-inline-start: -40px;
-    width: 180px;
-    aspect-ratio: 1;
-    border-end-start-radius: 100%;
-    background: var(--teal);
-  }
-  .hero__visual :global(.sb) {
-    position: relative;
-  }
 
-  /* ---------- Why ---------- */
-  .why__stats {
+  /* Match card */
+  .mc {
+    position: relative;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(16px, 3vw, 28px);
+    gap: 16px;
+    padding: 28px;
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    color: var(--ink);
+    box-shadow: var(--shadow-lg);
   }
-  .why__closing {
+  .mc__head {
     display: flex;
     align-items: center;
-    gap: 14px;
-    margin-block-start: clamp(28px, 4vw, 44px);
-    font-size: clamp(1.375rem, 1.1rem + 1vw, 1.875rem);
+    gap: 12px;
+  }
+  .mc__avatar {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--mint);
+    color: var(--teal-ink);
+    font-weight: 800;
+    font-size: 1.125rem;
+    flex-shrink: 0;
+  }
+  .mc__job {
+    flex: 1;
+    min-width: 0;
+  }
+  .mc__role {
     font-weight: 800;
     line-height: 1.3;
   }
-  .why__key {
+  .mc__company {
+    font-size: var(--fs-xs);
+    color: var(--ink-muted);
+  }
+  .mc__ring {
+    --size: 64px;
+    position: relative;
     display: grid;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    border-radius: 14px;
-    background: var(--teal);
-    color: var(--navy);
+    place-content: center;
+    justify-items: center;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background: conic-gradient(var(--teal) calc(var(--p) * 1%), var(--gray) 0);
     flex-shrink: 0;
+  }
+  .mc__ring::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    background: var(--white);
+  }
+  .mc__score,
+  .mc__score-label {
+    position: relative;
+    line-height: 1.1;
+  }
+  .mc__score {
+    font-weight: 800;
+    font-size: 1rem;
+    color: var(--navy);
+  }
+  .mc__score-label {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+  .mc__skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .mc__skill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--mint);
+    color: var(--teal-ink);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+  }
+  .mc__skill--missing {
+    background: #fdecea;
+    color: var(--error);
+  }
+  .mc__missing {
+    padding-inline-start: 6px;
+    border-inline-start: 1px solid currentColor;
+    font-weight: 600;
+  }
+  .mc__bars {
+    display: grid;
+    gap: 10px;
+  }
+  .mc__bar {
+    display: grid;
+    grid-template-columns: 7.5em minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    font-size: var(--fs-xs);
+  }
+  .mc__bar-label {
+    font-weight: 600;
+  }
+  .mc__track {
+    height: 6px;
+    border-radius: var(--radius-pill);
+    background: var(--gray);
+    overflow: hidden;
+  }
+  .mc__fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--teal);
+  }
+  .mc__reason {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--mint);
+    color: var(--teal-ink);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    line-height: 1.45;
+  }
+  .mc__reason :global(.icon) {
+    flex-shrink: 0;
+    margin-block-start: 1px;
+  }
+
+  /* ---------- Why (stats overlapping the hero) ---------- */
+  .why {
+    position: relative;
+    z-index: 2;
+    margin-block-start: -40px; /* same as the hero's --overlap */
+  }
+  .why__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(14px, 2vw, 24px);
+  }
+  .why__stat,
+  .why__closing {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: clamp(20px, 2.4vw, 28px);
+    border-radius: var(--radius-lg);
+  }
+  .why__stat {
+    background: var(--white);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+  }
+  .why__value {
+    display: flex;
+    align-items: baseline;
+    font-size: clamp(2.5rem, 2rem + 1.6vw, 3.25rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--navy);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+  .why__suffix {
+    color: var(--teal-ink);
+  }
+  .why__text {
+    font-size: var(--fs-small);
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--ink-muted);
+  }
+  .why__closing {
+    background: var(--navy);
+    /* Visible edge where the card overlaps the navy hero. */
+    border: 1px solid var(--line-on-navy);
+    box-shadow: var(--shadow);
+    font-size: clamp(1.25rem, 1.05rem + 0.7vw, 1.5rem);
+    font-weight: 800;
+    line-height: 1.3;
+  }
+  .why__accent {
+    color: var(--teal);
   }
 
   /* ---------- Features ---------- */
   .features {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: clamp(16px, 2vw, 24px);
+    gap: clamp(14px, 2vw, 20px);
   }
-
-  /* ---------- Sides ---------- */
-  .sides {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(16px, 3vw, 28px);
-  }
-  .side {
+  .fc {
     display: grid;
     align-content: start;
-    gap: 18px;
-    padding: clamp(28px, 4vw, 44px);
-    border-radius: var(--radius-xl);
+    gap: 10px;
+    padding: clamp(20px, 2.4vw, 26px);
+    border-radius: var(--radius-lg);
+    background: var(--white);
     border: 1px solid var(--line);
+    transition:
+      box-shadow 0.3s var(--ease),
+      border-color 0.3s;
   }
-  .side--mint {
-    background: var(--mint);
+  .fc:hover {
+    box-shadow: var(--shadow);
     border-color: var(--mint-strong);
   }
-  .side--white {
-    background: var(--white);
-  }
-  .side__icon {
-    display: grid;
-    place-items: center;
-    width: 56px;
-    height: 56px;
-    border-radius: 16px;
-    background: var(--navy);
-    color: var(--teal);
-  }
-  .side__title {
-    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
-  }
-  .side__list {
-    display: grid;
-    gap: 12px;
-    font-weight: 600;
-  }
-  .side__list li {
+  .fc__top {
     display: flex;
     align-items: center;
-    gap: 10px;
+    justify-content: space-between;
+    margin-block-end: 6px;
   }
-  .side__list :global(.icon) {
+  .fc__icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--mint);
     color: var(--teal-ink);
   }
-  .side__link {
+  .fc__num {
+    font-size: var(--fs-small);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--line);
+  }
+  .fc__title {
+    font-size: 1.125rem;
+    line-height: var(--lh-snug);
+  }
+  .fc__text {
+    font-size: var(--fs-small);
+    line-height: 1.6;
+    color: var(--ink-muted);
+  }
+
+  /* ---------- How it works ---------- */
+  :global(.section.sides-section) {
+    padding-block: 0 clamp(16px, 3vw, 40px);
+  }
+  .how {
+    position: relative;
+    display: grid;
+    gap: clamp(24px, 3vw, 36px);
+    padding: clamp(24px, 4vw, 48px);
+    border-radius: var(--radius-xl);
+    background:
+      radial-gradient(700px 380px at 100% 0%, rgba(0, 168, 150, 0.16), transparent 60%),
+      var(--navy);
+    overflow: hidden;
+  }
+  .how__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .how__title {
+    margin-block-start: 10px;
+    font-size: var(--fs-h2);
+  }
+  .how__tabs {
+    position: relative;
+    display: inline-flex;
+    gap: 4px;
+    padding: 5px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--line-on-navy);
+  }
+  .how__tab {
+    position: relative;
+    z-index: 1;
+    min-height: 42px;
+    padding: 8px 18px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    font: inherit;
+    font-size: var(--fs-small);
+    font-weight: 700;
+    color: var(--on-navy-muted);
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .how__tab:hover {
+    color: var(--white);
+  }
+  .how__tab[aria-selected='true'] {
+    background: var(--teal);
+    color: var(--navy);
+  }
+  /* Sliding pill: once JS has placed it, it replaces the selected tab's own background. */
+  .how__indicator {
+    position: absolute;
+    inset-block: 5px;
+    left: 0;
+    width: 0;
+    border-radius: var(--radius-pill);
+    background: var(--teal);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .how__tabs.is-ready .how__indicator {
+    opacity: 1;
+  }
+  .how__tabs.is-ready .how__tab[aria-selected='true'] {
+    background: transparent;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .how__tabs.is-ready .how__indicator {
+      transition:
+        transform 0.45s var(--ease),
+        width 0.45s var(--ease);
+    }
+    /* After a switch, the new steps fade up one after another. */
+    .how.has-switched .how__panel.is-active .how__step,
+    .how.has-switched .how__panel.is-active .how__link {
+      animation: how-in 0.5s var(--ease) both;
+    }
+    .how.has-switched .how__panel.is-active .how__step {
+      animation-delay: calc(var(--i, 0) * 80ms + 60ms);
+    }
+    .how.has-switched .how__panel.is-active .how__link {
+      animation-delay: 320ms;
+    }
+  }
+  @keyframes how-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  /* Without JS both panels show with their own heading, and the switch is hidden. */
+  :global(html:not(.js)) .how__tabs {
+    display: none;
+  }
+  :global(html.js) .how__panel:not(.is-active) {
+    display: none;
+  }
+  :global(html.js) .how__panel-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+  .how__panel {
+    display: grid;
+    gap: 20px;
+  }
+  .how__panel-title {
+    font-size: var(--fs-h3);
+  }
+  .how__steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(12px, 2vw, 20px);
+    counter-reset: none;
+  }
+  .how__step {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    padding: clamp(18px, 2.2vw, 24px);
+    border-radius: var(--radius-lg);
+    background: var(--navy-800);
+    border: 1px solid var(--line-on-navy);
+  }
+  .how__num {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    margin-block-end: 6px;
+    border-radius: 50%;
+    border: 2px solid var(--teal);
+    color: var(--teal);
+    font-weight: 800;
+  }
+  .how__step-title {
+    font-size: 1.0625rem;
+    line-height: var(--lh-snug);
+  }
+  .how__step-text {
+    font-size: var(--fs-small);
+    line-height: 1.6;
+    color: var(--on-navy-muted);
+  }
+  .how__link {
     justify-self: start;
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    margin-block-start: 8px;
     font-weight: 700;
-    color: var(--navy);
+    color: var(--teal);
     text-decoration: none;
-    border-block-end: 2px solid var(--teal);
+    border-block-end: 2px solid currentColor;
     padding-block-end: 2px;
   }
-  .side__link :global(.icon) {
+  .how__link :global(.icon) {
     transition: transform 0.2s var(--ease);
   }
-  .side__link:hover :global(.icon) {
+  .how__link:hover :global(.icon) {
     transform: translateX(4px);
   }
 
-  /* ---------- Teaser ---------- */
+  /* ---------- Demo teaser ---------- */
   .teaser {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(28px, 5vw, 72px);
     align-items: center;
-    justify-content: space-between;
-    gap: 28px 48px;
   }
   .teaser__copy {
     display: grid;
-    gap: 12px;
-    max-width: 640px;
+    gap: 14px;
+    justify-items: start;
   }
   .teaser__title {
     font-size: var(--fs-h2);
   }
-
+  .teaser__cta {
+    margin-block-start: 10px;
+  }
   /* ---------- Closing ---------- */
   .closing {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px 48px;
+  }
+  .closing__copy {
     display: grid;
-    justify-items: center;
-    text-align: center;
-    gap: 18px;
-    max-width: 760px;
-    margin-inline: auto;
+    gap: 10px;
+    max-width: 620px;
   }
   .closing__title {
     font-size: var(--fs-h1);
+  }
+  .closing__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fc,
+    .how__tab,
+    .how__link :global(.icon) {
+      transition: none;
+    }
   }
 
   /* ---------- Responsive ---------- */
@@ -334,33 +817,73 @@ const sides = [
     .features {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+    .why__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .why__closing {
+      grid-column: 1 / -1;
+    }
   }
   @media (max-width: 960px) {
-    .hero__grid {
+    .hero__grid,
+    .teaser {
       grid-template-columns: 1fr;
     }
     .hero__visual {
       justify-self: start;
-      max-width: 520px;
+      max-width: 480px;
     }
   }
-  @media (max-width: 720px) {
-    .why__stats,
-    .sides {
+  @media (max-width: 760px) {
+    .how__steps {
       grid-template-columns: 1fr;
     }
+    .how__head {
+      align-items: flex-start;
+    }
   }
-  @media (max-width: 560px) {
+  @media (max-width: 640px) {
+    .why__grid,
     .features {
       grid-template-columns: 1fr;
     }
-    .hero__ctas :global(.btn) {
+    .how__tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       width: 100%;
     }
-    .hero__arc {
-      width: 120px;
-      inset-block-end: -24px;
-      inset-inline-start: -12px;
+    .how__tab {
+      padding-inline: 10px;
+    }
+    /* Compact feature cards on phones: icon on the left, text on the right. */
+    .fc {
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: 14px;
+      row-gap: 4px;
+    }
+    .fc__top {
+      grid-row: span 2;
+      align-self: start;
+      margin: 0;
+    }
+    .fc__num {
+      display: none;
+    }
+  }
+  @media (max-width: 560px) {
+    .closing__ctas :global(.btn),
+    .teaser__cta,
+    .teaser__cta :global(.btn) {
+      width: 100%;
+    }
+    .closing__ctas {
+      width: 100%;
+    }
+    .mc {
+      padding: 22px;
+    }
+    .mc__bar {
+      grid-template-columns: 6.5em minmax(0, 1fr);
     }
   }
 </style>

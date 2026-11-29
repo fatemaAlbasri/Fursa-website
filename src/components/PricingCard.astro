@@ -3,18 +3,22 @@ import Icon from './Icon.astro';
 
 interface Props {
   name: string;
+  /** Short line under the plan name. */
+  tagline?: string;
   currency: string;
   price: string;
   period?: string;
   note?: string;
-  features: readonly string[];
+  /** Each feature is [text, included]. */
+  features: readonly (readonly [string, boolean])[];
   index?: number;
 }
-const { name, currency, price, period, note, features, index = 0 } = Astro.props;
+const { name, tagline, currency, price, period, note, features, index = 0 } = Astro.props;
 ---
 
 <article class="pc" data-reveal style={`--reveal-delay:${index * 0.07}s`}>
   <h4 class="pc__name">{name}</h4>
+  {tagline && <p class="pc__tagline">{tagline}</p>}
   <p class="pc__price">
     <span class="pc__currency">{currency}</span>
     <span class="pc__amount">{price}</span>
@@ -23,10 +27,13 @@ const { name, currency, price, period, note, features, index = 0 } = Astro.props
   {note && <p class="pc__note">{note}</p>}
   <ul role="list" class="pc__features">
     {
-      features.map((f) => (
-        <li>
-          <Icon name="check" size={18} />
-          <span>{f}</span>
+      features.map(([text, included]) => (
+        <li class:list={{ 'is-missing': !included }}>
+          <Icon name={included ? 'check' : 'close'} size={18} />
+          <span>
+            {!included && <span class="sr-only">Not included: </span>}
+            {text}
+          </span>
         </li>
       ))
     }
@@ -54,6 +61,11 @@ const { name, currency, price, period, note, features, index = 0 } = Astro.props
   .pc__name {
     font-size: 1.125rem;
     font-weight: 700;
+    color: var(--ink-muted);
+  }
+  .pc__tagline {
+    margin-block-start: -4px;
+    font-size: var(--fs-small);
     color: var(--ink-muted);
   }
   .pc__price {
@@ -103,5 +115,9 @@ const { name, currency, price, period, note, features, index = 0 } = Astro.props
   .pc__features :global(.icon) {
     color: var(--teal-ink);
     margin-block-start: 3px;
+  }
+  .pc__features li.is-missing,
+  .pc__features li.is-missing :global(.icon) {
+    color: #9aa8b8;
   }
 </style>
