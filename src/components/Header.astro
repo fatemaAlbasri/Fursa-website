@@ -83,7 +83,6 @@ const isActive = (href: string) => normalize(href) === current;
         {common.contactNav.label}
         <Icon name="arrow" size={20} class="icon-directional" />
       </a>
-      <p class="mobile-nav__line" style={`--i:${common.nav.length + 1}`}>{common.brandLine}</p>
     </nav>
   </div>
 </header>
@@ -242,6 +241,11 @@ const isActive = (href: string) => normalize(href) === current;
     gap: 20px;
     outline: none;
   }
+  .mobile-nav__inner:focus,
+  .mobile-nav__inner:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
   .mobile-nav__list {
     display: grid;
     gap: 4px;
@@ -289,16 +293,6 @@ const isActive = (href: string) => normalize(href) === current;
     font-weight: 700;
     text-decoration: none;
   }
-  .mobile-nav__cta.is-active {
-    box-shadow:
-      0 0 0 2px var(--navy),
-      0 0 0 4px var(--teal);
-  }
-  .mobile-nav__line {
-    padding-inline: 16px;
-    color: var(--on-navy-muted);
-    font-weight: 600;
-  }
 
   /* Open / close animation (main.ts adds .is-open after un-hiding the panel). */
   @media (prefers-reduced-motion: no-preference) {
@@ -314,8 +308,7 @@ const isActive = (href: string) => normalize(href) === current;
       transform: none;
     }
     .mobile-nav:global(.is-open) .mobile-nav__list li,
-    .mobile-nav:global(.is-open) .mobile-nav__cta,
-    .mobile-nav:global(.is-open) .mobile-nav__line {
+    .mobile-nav:global(.is-open) .mobile-nav__cta {
       animation: menu-in 0.45s var(--ease) both;
       animation-delay: calc(var(--i, 0) * 45ms + 60ms);
     }
