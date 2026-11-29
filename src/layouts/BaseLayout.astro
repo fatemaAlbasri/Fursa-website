@@ -71,8 +71,21 @@ const orgSchema = {
     <script type="application/ld+json" set:html={JSON.stringify(orgSchema)} />
     <!-- Enables JS-only enhancements (e.g. scroll reveal) without hiding content when JS is off -->
     <script is:inline>document.documentElement.classList.add('js');</script>
+    <!-- Top progress line: if we arrived through an internal link, finish the line that the
+         previous page started (main.ts sets the flag). Never on a first visit or refresh. -->
+    <script is:inline>
+      try {
+        if (sessionStorage.getItem('fursa-nav')) {
+          sessionStorage.removeItem('fursa-nav');
+          if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            document.documentElement.classList.add('nav-arrive');
+          }
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
+    <div class="nav-progress" aria-hidden="true"></div>
     <a class="skip-link" href="#main">{common.skipLink}</a>
     <Header />
     <main id="main" tabindex="-1">

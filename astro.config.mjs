@@ -8,5 +8,7 @@ export default defineConfig({
   site: 'https://fursabh.com',
   trailingSlash: 'ignore',
   build: { format: 'directory' },
+  // Start loading a page when its link is hovered/focused, so page changes feel instant.
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   integrations: [sitemap()],
 });

@@ -183,3 +183,57 @@ p {
     transform: translateY(18px);
   }
 }
+
+/* ---------- Top progress line ----------
+   A thin teal line across the top while the next page loads. Nothing else moves:
+   the page itself changes normally. Hidden unless <html> has .nav-leaving / .nav-arrive. */
+.nav-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  height: 3px;
+  background: var(--teal);
+  box-shadow: 0 0 8px rgba(0, 168, 150, 0.6);
+  transform: scaleX(0);
+  transform-origin: left;
+  opacity: 0;
+  pointer-events: none;
+}
+[dir='rtl'] .nav-progress {
+  transform-origin: right;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Leaving: grow quickly, then slow down while the next page loads. */
+  html.nav-leaving .nav-progress {
+    opacity: 1;
+    animation: nav-progress-grow 2.5s cubic-bezier(0.1, 0.8, 0.2, 1) forwards;
+  }
+  /* Arriving: continue from where it was, fill the bar, then fade out. */
+  html.nav-arrive .nav-progress {
+    animation: nav-progress-done 0.45s ease-out forwards;
+  }
+}
+@keyframes nav-progress-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.85);
+  }
+}
+@keyframes nav-progress-done {
+  0% {
+    opacity: 1;
+    transform: scaleX(0.7);
+  }
+  60% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}

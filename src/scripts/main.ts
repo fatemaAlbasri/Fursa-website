@@ -115,6 +115,50 @@ if (toggle && panel) {
   });
 }
 
+/* ---------- Top progress line ---------- */
+// On an internal link click, show a thin teal line at the top while the browser loads
+// the next page. The navigation itself is not delayed or changed.
+const root = document.documentElement;
+const NAV_FLAG = 'fursa-nav';
+
+if (root.classList.contains('nav-arrive')) {
+  window.setTimeout(() => root.classList.remove('nav-arrive'), 600);
+}
+
+const isInternalPageLink = (e: MouseEvent, link: HTMLAnchorElement) => {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return false;
+  if (link.target && link.target !== '_self') return false;
+  if (link.hasAttribute('download')) return false;
+  const url = new URL(link.href, location.href);
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return false; // mailto:, tel:, …
+  if (url.origin !== location.origin) return false;
+  // A #section on the current page: just scroll, no line.
+  if (url.pathname === location.pathname && url.search === location.search && url.hash) return false;
+  return true;
+};
+
+if (!reduceMotion) {
+  document.addEventListener('click', (e) => {
+    const link = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href]');
+    if (!link || !isInternalPageLink(e, link)) return;
+    root.classList.remove('nav-arrive');
+    root.classList.add('nav-leaving');
+    try {
+      sessionStorage.setItem(NAV_FLAG, '1');
+    } catch {}
+  });
+}
+
+// Back/forward cache: a restored page never keeps the line showing.
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted) {
+    root.classList.remove('nav-leaving', 'nav-arrive');
+    try {
+      sessionStorage.removeItem(NAV_FLAG);
+    } catch {}
+  }
+});
+
 /* ---------- Count-up ---------- */
 const countUp = (el: HTMLElement) => {
   const target = Number(el.dataset.countup);
