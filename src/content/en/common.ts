@@ -11,7 +11,6 @@ export const common = {
   nav: [
     { href: '/', label: 'Home' },
     { href: '/about/', label: 'About Us' },
-    { href: '/about/#team', label: 'Team' },
     { href: '/solutions/', label: 'Solutions' },
     { href: '/features/', label: 'Features' },
     { href: '/demo/', label: 'Demo' },
