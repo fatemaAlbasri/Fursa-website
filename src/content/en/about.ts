@@ -5,8 +5,9 @@ export const about = {
       'Our mission is to give every Bahraini graduate a fair opportunity to be seen, and to give every employer a faster, clearer way to hire.',
   },
   hero: {
+    eyebrow: 'ABOUT US',
     title: 'About Us',
-    lead: 'Fursa is an AI-powered recruitment platform built for Bahrain.',
+    lead: 'Fursa is an AI-powered recruitment platform built for Bahrain, made for first jobs and first teams.',
   },
   mission: {
     label: 'Mission',

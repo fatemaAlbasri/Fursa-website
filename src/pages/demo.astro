@@ -12,7 +12,7 @@ const { demo } = getContent();
 ---
 
 <BaseLayout title={demo.meta.title} description={demo.meta.description}>
-  <PageHero title={demo.hero.title} lead={demo.hero.lead} />
+  <PageHero eyebrow={demo.hero.eyebrow} title={demo.hero.title} lead={demo.hero.lead} />
 
   <Section tone="light" labelledby="video-title" class="video-section">
     <h2 id="video-title" class="sr-only">{demo.video.title}</h2>

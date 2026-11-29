@@ -5,17 +5,10 @@ export const features = {
       'AI CV parsing, transparent candidate ranking and a CV feedback engine, plus pricing for job seekers and employers in Bahrain.',
   },
   hero: {
+    eyebrow: 'PRODUCT',
     title: 'Product Features',
     lead: 'Fursa analyses, matches and explains, in one platform designed for the Bahraini market.',
   },
-  jumpLabel: 'On this page',
-  jump: [
-    { href: '#benefits', label: 'Benefits' },
-    { href: '#capabilities', label: 'Technical capabilities' },
-    { href: '#audience', label: 'Target audience' },
-    { href: '#edge', label: 'Competitive edge' },
-    { href: '#pricing', label: 'Pricing' },
-  ],
 
   benefits: {
     title: 'Benefits',

@@ -5,8 +5,9 @@ export const contact = {
       'Get in touch with the Fursa team, whether you are a graduate, an employer, or a potential partner.',
   },
   hero: {
+    eyebrow: 'CONTACT',
     title: 'Contact Us',
-    lead: 'We would be pleased to hear from you. Whether you are a graduate, an employer, or a potential partner, please get in touch and our team will respond promptly.',
+    lead: 'Whether you are a graduate, an employer or a potential partner, get in touch and our team will respond promptly.',
   },
   form: {
     heading: 'Send us a message',

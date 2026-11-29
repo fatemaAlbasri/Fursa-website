@@ -39,18 +39,7 @@ const groups = [
 ---
 
 <BaseLayout title={solutions.meta.title} description={solutions.meta.description}>
-  <PageHero title={solutions.hero.title} lead={solutions.hero.lead}>
-    <nav class="switch" aria-label={solutions.switchLabel} data-reveal style="--reveal-delay:.14s">
-      {
-        groups.map((g) => (
-          <a href={`#${g.id}`} class="switch__item" data-switch={g.id}>
-            <Icon name={g.icon} size={20} />
-            {g.title}
-          </a>
-        ))
-      }
-    </nav>
-  </PageHero>
+  <PageHero eyebrow={solutions.hero.eyebrow} title={solutions.hero.title} lead={solutions.hero.lead} />
 
   {
     groups.map((g, gi) => (
@@ -89,63 +78,7 @@ const groups = [
   }
 </BaseLayout>
 
-<script>
-  // Highlight the switch item for the section currently in view.
-  const links = document.querySelectorAll<HTMLAnchorElement>('[data-switch]');
-  if ('IntersectionObserver' in window && links.length) {
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          links.forEach((l) => {
-            const active = l.dataset.switch === entry.target.id;
-            l.classList.toggle('is-active', active);
-          });
-        });
-      },
-      { rootMargin: '-45% 0px -50% 0px' },
-    );
-    links.forEach((l) => {
-      const target = document.getElementById(l.dataset.switch ?? '');
-      if (target) io.observe(target);
-    });
-  }
-</script>
-
 <style>
-  .switch {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-block-start: 18px;
-    padding: 6px;
-    border-radius: 16px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid var(--line-on-navy);
-  }
-  .switch__item {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 46px;
-    padding: 8px 18px;
-    border-radius: 12px;
-    color: var(--on-navy-muted);
-    font-weight: 700;
-    text-decoration: none;
-    transition:
-      background-color 0.25s,
-      color 0.25s;
-  }
-  .switch__item:hover {
-    color: var(--white);
-    background: rgba(255, 255, 255, 0.06);
-  }
-  .switch__item:global(.is-active) {
-    background: var(--teal);
-    color: var(--navy);
-  }
-
   .group {
     display: grid;
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr);
@@ -190,12 +123,6 @@ const groups = [
     }
     .group__head {
       position: static;
-    }
-  }
-  @media (max-width: 520px) {
-    .switch {
-      display: grid;
-      width: 100%;
     }
   }
 </style>

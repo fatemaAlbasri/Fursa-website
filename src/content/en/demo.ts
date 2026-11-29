@@ -5,8 +5,9 @@ export const demo = {
       'See Fursa in action: from uploading a CV to receiving matched jobs and ranked candidates.',
   },
   hero: {
-    title: 'Demo',
-    lead: 'See Fursa in action. This short video walks through the complete experience, from uploading a CV to receiving matched jobs and ranked candidates.',
+    eyebrow: 'DEMO',
+    title: 'See Fursa in action',
+    lead: 'This short video walks through the complete experience, from uploading a CV to receiving matched jobs and ranked candidates.',
   },
   video: {
     title: 'Fursa product demonstration',

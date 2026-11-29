@@ -5,10 +5,10 @@ export const solutions = {
       'Fursa serves both sides of the hiring process: smart CV analysis, job matching and CV feedback for job seekers, and job posting, ranked candidates and application tracking for SMEs.',
   },
   hero: {
+    eyebrow: 'SOLUTIONS',
     title: 'Solutions',
-    lead: 'Fursa serves both sides of the hiring process.',
+    lead: 'Fursa serves both sides of the hiring process: graduates looking for their first role, and SMEs building their first teams.',
   },
-  switchLabel: 'Choose who Fursa is for',
   seekers: {
     id: 'job-seekers',
     title: 'For job seekers',
