@@ -21,7 +21,7 @@ export const about = {
     items: [
       'Reduce the time graduates spend searching for their first job.',
       'Help small and medium-sized enterprises (SMEs) screen candidates quickly and confidently.',
-      'Make every ranking and recommendation explainable and unbiased.',
+      'Make every ranking and recommendation explainable and fair.',
       'Help job seekers improve their CVs through clear, practical feedback.',
     ],
   },

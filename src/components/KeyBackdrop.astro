@@ -54,8 +54,9 @@ const patternKey = await getImage({ src: keyTeal, height: 56, format: 'webp' });
     inset-inline-end: -4%;
   }
   .kb--page .kb__key {
-    height: 170%;
-    inset-block-start: -30%;
+    /* Sized from the fixed hero height (PageHero --ph-h), not the section height. */
+    height: calc(var(--ph-h, 100%) * 1.7);
+    inset-block-start: calc(var(--ph-h, 100%) * -0.3);
     inset-inline-end: 2%;
     opacity: 0.1;
   }

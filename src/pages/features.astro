@@ -6,7 +6,6 @@ import SectionHeading from '../components/SectionHeading.astro';
 import ScoreBreakdown from '../components/ScoreBreakdown.astro';
 import StrengthMeter from '../components/StrengthMeter.astro';
 import PricingCard from '../components/PricingCard.astro';
-import PendingBadge from '../components/PendingBadge.astro';
 import Icon, { type IconName } from '../components/Icon.astro';
 import { getContent } from '../content';
 
@@ -149,10 +148,28 @@ const benefitGroups = [
       </div>
       <div class="edge__body">
         {features.edge.text.map((p, i) => <p class:list={['edge__p', { 'edge__p--strong': i === 1 }]} data-reveal>{p}</p>)}
-        <div class="edge__pending" data-reveal>
-          <span class="edge__pending-icon"><Icon name="ranking" size={22} /></span>
-          <span class="edge__pending-text">{features.edge.comparisonPending}</span>
-          <PendingBadge />
+        <div class="cmp" data-reveal>
+          <h3 id="cmp-title" class="cmp__title">
+            <span class="cmp__title-icon"><Icon name="ranking" size={20} /></span>
+            {features.edge.comparison.title}
+          </h3>
+          <ul role="list" aria-labelledby="cmp-title" class="cmp__list">
+            {
+              features.edge.comparison.items.map((item) => (
+                <li class="cmp__item">
+                  <span class="cmp__tick">
+                    <Icon name="check" size={16} />
+                  </span>
+                  <div class="cmp__body">
+                    <span class="cmp__label">{item.label}</span>
+                    <span class="cmp__others">
+                      <strong>{features.edge.comparison.othersLabel}:</strong> {item.others}
+                    </span>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
         </div>
       </div>
     </div>
@@ -160,7 +177,7 @@ const benefitGroups = [
 
   <!-- Pricing -->
   <Section tone="white" id="pricing" labelledby="pricing-title" arc="start">
-    <SectionHeading id="pricing-title" title={pricing.title} align="center" />
+    <SectionHeading id="pricing-title" title={pricing.title} lead={pricing.intro} align="center" />
 
     <div class="pricing-group">
       <h3 class="pricing-group__title" data-reveal>
@@ -173,6 +190,7 @@ const benefitGroups = [
             return (
               <PricingCard
                 name={p.name}
+                tagline={p.tagline}
                 currency={pricing.currency}
                 price={p.price}
                 period={p.period}
@@ -197,9 +215,11 @@ const benefitGroups = [
             return (
               <PricingCard
                 name={p.name}
+                tagline={p.tagline}
                 currency={pricing.currency}
                 price={p.price}
                 period={p.period}
+                note={'note' in p ? p.note : undefined}
                 features={p.features}
                 index={i}
               />
@@ -462,29 +482,74 @@ const benefitGroups = [
     padding-inline-start: 20px;
     border-inline-start: 4px solid var(--teal);
   }
-  .edge__pending {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px 14px;
+  /* Comparison cards */
+  .cmp {
     margin-block-start: 8px;
-    padding: 18px 20px;
-    border-radius: var(--radius);
-    border: 1.5px dashed var(--mint-strong);
-    background: var(--white);
   }
-  .edge__pending-icon {
+  .cmp__title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-block-end: 16px;
+    font-size: var(--fs-h3);
+  }
+  .cmp__title-icon {
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
     background: var(--mint);
     color: var(--teal-ink);
+    flex-shrink: 0;
   }
-  .edge__pending-text {
-    flex: 1 1 240px;
+  .cmp__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .cmp__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px 18px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+  }
+  .cmp__tick {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--mint);
+    color: var(--teal-ink);
+    flex-shrink: 0;
+  }
+  .cmp__body {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+  .cmp__label {
     font-weight: 700;
+    line-height: var(--lh-snug);
+    color: var(--navy);
+  }
+  .cmp__others {
+    font-size: var(--fs-small);
+    line-height: 1.5;
+    color: var(--ink-muted);
+  }
+  .cmp__others strong {
+    font-weight: 700;
+  }
+  @media (max-width: 640px) {
+    .cmp__list {
+      grid-template-columns: 1fr;
+    }
   }
 
   /* Pricing */

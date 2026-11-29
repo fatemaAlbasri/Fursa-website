@@ -22,7 +22,10 @@ const { title, lead, eyebrow } = Astro.props;
 
 <style>
   .ph {
+    /* Same height on every inner page so the hero, key and arc don't jump between pages. */
+    --ph-h: clamp(440px, 38vw, 580px);
     position: relative;
+    min-height: var(--ph-h);
     background: var(--navy);
     padding-block: clamp(64px, 8vw, 112px) clamp(72px, 9vw, 120px);
     overflow: clip;
@@ -33,6 +36,7 @@ const { title, lead, eyebrow } = Astro.props;
     display: grid;
     gap: 18px;
     justify-items: start;
+    align-content: start;
   }
   .ph__title {
     font-size: var(--fs-h1);

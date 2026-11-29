@@ -15,7 +15,7 @@ export const home = {
   why: {
     title: 'Why Fursa',
     stats: [
-      { value: 61, suffix: '%', text: 'of job seekers report being ghosted by employers' },
+      { value: 61, suffix: '%', text: 'of job seekers were ghosted after a job interview' },
       { value: 35, suffix: '%', text: 'of entry-level positions still require prior experience' },
     ],
     closing: 'Fursa was created to change this.',

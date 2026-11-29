@@ -86,7 +86,7 @@ const countUp = (el: HTMLElement) => {
 };
 
 /* ---------- Reveal ---------- */
-const revealables = document.querySelectorAll<HTMLElement>('[data-reveal], [data-animate]');
+const revealables = [...document.querySelectorAll<HTMLElement>('[data-reveal], [data-animate]')];
 
 const activate = (el: HTMLElement) => {
   el.classList.add('is-visible');
@@ -96,6 +96,18 @@ const activate = (el: HTMLElement) => {
 if (reduceMotion || !('IntersectionObserver' in window)) {
   revealables.forEach((el) => el.classList.add('is-visible'));
 } else {
+  // Anything already on screen is shown straight away, never hidden then faded in.
+  // Only content below the fold is hidden and revealed on scroll.
+  const fold = window.innerHeight;
+  const below = revealables.filter((el) => {
+    if (el.getBoundingClientRect().top < fold) {
+      activate(el);
+      return false;
+    }
+    return true;
+  });
+  document.documentElement.classList.add('reveal-ready');
+
   const io = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
@@ -107,5 +119,5 @@ if (reduceMotion || !('IntersectionObserver' in window)) {
     },
     { threshold: 0.15, rootMargin: '0px 0px -40px 0px' },
   );
-  revealables.forEach((el) => io.observe(el));
+  below.forEach((el) => io.observe(el));
 }

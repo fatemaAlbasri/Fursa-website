@@ -2,7 +2,7 @@ export const solutions = {
   meta: {
     title: 'Solutions | Fursa',
     description:
-      'Fursa serves both sides of the hiring process: smart CV analysis, job matching and CV feedback for job seekers, and job posting with ranked candidates for SMEs.',
+      'Fursa serves both sides of the hiring process: smart CV analysis, job matching and CV feedback for job seekers, and job posting, ranked candidates and application tracking for SMEs.',
   },
   hero: {
     title: 'Solutions',
@@ -22,7 +22,7 @@ export const solutions = {
         icon: 'match',
         title: 'Job Matching',
         // `highlight` is rendered in bold inside the text.
-        text: 'Our AI compares your profile with available roles and recommends the opportunities that suit you best. You are notified whenever a new job is a strong match of 80% or higher.',
+        text: 'Our AI compares your profile with available roles and recommends the opportunities that suit you best, showing the skills you are still missing for each one. You are notified whenever a new job is a strong match of 80% or higher.',
         highlight: '80% or higher',
       },
       {
@@ -49,9 +49,9 @@ export const solutions = {
         link: { phrase: 'Starter and Growth plans', href: '/features/#pricing' },
       },
       {
-        icon: 'clock',
-        title: 'Easier Screening',
-        text: 'Spend less time reading CVs and more time interviewing the right people.',
+        icon: 'check',
+        title: 'Application Tracking',
+        text: 'Move every applicant through clear stages, from Applied to Shortlisted, Interview, and Accepted or Rejected, so you always know where each candidate stands.',
       },
     ],
   },
