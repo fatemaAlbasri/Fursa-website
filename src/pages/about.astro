@@ -6,6 +6,12 @@ import SectionHeading from '../components/SectionHeading.astro';
 import TeamCard from '../components/TeamCard.astro';
 import { getContent } from '../content';
 import { site } from '../config/site';
+import zainabPhoto from '../assets/team/zainab.jpg';
+import nawraaPhoto from '../assets/team/nawraa.jpg';
+import fatemaPhoto from '../assets/team/fatema.jpg';
+
+// Team portraits (same crop and background shade), keyed by team member id.
+const photos = { zainab: zainabPhoto, nawraa: nawraaPhoto, fatema: fatemaPhoto };
 
 const { about, common } = getContent();
 ---
@@ -56,6 +62,7 @@ const { about, common } = getContent();
           <TeamCard
             name={m.name}
             initials={m.initials}
+            photo={photos[m.id]}
             role={m.role}
             bio={m.bio}
             linkedIn={site.teamLinkedIn[m.id]}
