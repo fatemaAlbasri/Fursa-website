@@ -1,22 +1,32 @@
 ---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import PendingValue from './PendingValue.astro';
 
 interface Props {
   name: string;
   initials: string;
+  /** Square portrait; shown in the circle instead of the initials when provided. */
+  photo?: ImageMetadata;
   role: string;
   bio: string;
   linkedIn: string | null;
   index?: number;
 }
-const { name, initials, role, bio, linkedIn, index = 0 } = Astro.props;
+const { name, initials, photo, role, bio, linkedIn, index = 0 } = Astro.props;
 ---
 
 <article class="tc" data-reveal style={`--reveal-delay:${index * 0.08}s`}>
   <div class="tc__avatar" aria-hidden="true">
     <span class="tc__arc tc__arc--a"></span>
     <span class="tc__arc tc__arc--b"></span>
-    <span class="tc__initials">{initials}</span>
+    {
+      photo ? (
+        <Image src={photo} alt="" width={264} height={264} class="tc__initials tc__photo" />
+      ) : (
+        <span class="tc__initials">{initials}</span>
+      )
+    }
   </div>
   <div class="tc__body">
     <h3 class="tc__name">{name}</h3>
@@ -89,6 +99,15 @@ const { name, initials, role, bio, linkedIn, index = 0 } = Astro.props;
   }
   .tc:hover .tc__initials {
     transform: scale(1.04);
+  }
+  /* Same circle and rings as the initials, filled with the photo. */
+  .tc__photo {
+    width: 132px;
+    height: 132px;
+    object-fit: cover;
+    box-shadow:
+      0 0 0 6px rgba(255, 255, 255, 0.08),
+      0 0 0 3px var(--teal);
   }
   .tc__body {
     padding: 24px 26px 8px;
